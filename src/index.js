@@ -2,24 +2,38 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // مسار الـ API للاتصال بـ Gemini
     if (url.pathname === "/api/gemini" && request.method === "POST") {
-      const body = await request.json();
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+      try {
+        if (!env.GEMINI_API_KEY) {
+          return new Response(
+            JSON.stringify({ error: "GEMINI_API_KEY is missing in Worker environment." }),
+            { status: 500, headers: { "Content-Type": "application/json" } }
+          );
         }
-      );
-      const data = await response.json();
-      return new Response(JSON.stringify(data), {
-        headers: { "Content-Type": "application/json" },
-      });
+
+        const body = await request.json();
+        const response = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }
+        );
+
+        const data = await response.json();
+        return new Response(JSON.stringify(data), {
+          status: response.status,
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: err.message || "Worker error" }),
+          { status: 500, headers: { "Content-Type": "application/json" } }
+        );
+      }
     }
 
-    // باقي المسارات تخدم ملفات الواجهة الأمامية
     return env.ASSETS.fetch(request);
   },
 };
