@@ -33,7 +33,8 @@ export default {
 
       try {
         const body = await request.json();
-        const model = env.GEMINI_MODEL || "gemini-2.5-flash";
+       const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite"; 
+        
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const upstream = await fetch(geminiUrl, {
