@@ -532,14 +532,15 @@ nav {
 }
 .macro-val {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   color: #f0ede8;
+  line-height: 1.25;
 }
 .macro-meta {
   font-family: 'Space Mono', monospace;
   font-size: 8px;
   color: #5a5650;
-  margin-top: 3px;
+  margin-top: 4px;
 }
 .quote-section {
   padding: 100px 6vw;
@@ -893,7 +894,7 @@ footer {
     <div class="radar-header">
       <div>
         <div class="radar-title">EMPIRE OS RADAR</div>
-        <div class="radar-status" id="radarStatus">FINANCIAL INTELLIGENCE · SYNCING...</div>
+        <div class="radar-status" id="radarStatus">LIVE CLOCK · SYNCING...</div>
       </div>
       <button class="radar-close" onclick="closeRadar()">✕ CLOSE</button>
     </div>
@@ -918,20 +919,20 @@ footer {
         <div class="lm-chg up" id="btc-chg">● COINGECKO</div>
       </div>
       <div class="live-market">
-        <div class="lm-cat">IMF · Real GDP Growth</div>
-        <div class="lm-name" id="imf-gdp-label">Morocco (IMF)</div>
+        <div class="lm-cat">Real GDP Growth</div>
+        <div class="lm-name" id="imf-gdp-label">Morocco</div>
         <div class="lm-val" id="imf-gdp">—</div>
-        <div class="lm-chg" id="imf-gdp-meta" style="color:#5a5650">● IMF DATAMAPPER</div>
+        <div class="lm-chg" id="imf-gdp-meta" style="color:#5a5650">● IMF / WB FEED</div>
       </div>
       <div class="live-market">
-        <div class="lm-cat">IMF · CPI Inflation</div>
-        <div class="lm-name" id="imf-cpi-label">Morocco (IMF)</div>
+        <div class="lm-cat">CPI Inflation</div>
+        <div class="lm-name" id="imf-cpi-label">Morocco</div>
         <div class="lm-val" id="imf-cpi">—</div>
-        <div class="lm-chg" id="imf-cpi-meta" style="color:#5a5650">● IMF DATAMAPPER</div>
+        <div class="lm-chg" id="imf-cpi-meta" style="color:#5a5650">● IMF / WB FEED</div>
       </div>
       <div class="live-market">
-        <div class="lm-cat">World Bank · Debt / GDP</div>
-        <div class="lm-name" id="wb-debt-label">Morocco (World Bank)</div>
+        <div class="lm-cat">World Bank · Debt Ratio</div>
+        <div class="lm-name" id="wb-debt-label">Morocco</div>
         <div class="lm-val" id="wb-debt">—</div>
         <div class="lm-chg" id="wb-debt-meta" style="color:#5a5650">● WORLD BANK V2</div>
       </div>
@@ -955,19 +956,19 @@ footer {
         <div class="macro-cell">
           <div class="macro-inst">INTERNATIONAL MONETARY FUND (IMF)</div>
           <div class="macro-metric" id="card-imf-text">Real GDP Growth & CPI Inflation</div>
-          <div class="macro-val" id="card-imf-val">Loading...</div>
-          <div class="macro-meta" id="card-imf-meta">Source: IMF DataMapper API</div>
+          <div class="macro-val" id="card-imf-val">Syncing...</div>
+          <div class="macro-meta" id="card-imf-meta">Source: IMF DataMapper / World Bank WDI</div>
         </div>
         <div class="macro-cell">
           <div class="macro-inst">WORLD BANK (WDI V2)</div>
-          <div class="macro-metric" id="card-wb-text">GDP (Current US$) & External/Public Debt</div>
-          <div class="macro-val" id="card-wb-val">Loading...</div>
+          <div class="macro-metric" id="card-wb-text">GDP (Current US$) & Debt Ratio</div>
+          <div class="macro-val" id="card-wb-val">Syncing...</div>
           <div class="macro-meta" id="card-wb-meta">Source: World Bank Indicators API</div>
         </div>
         <div class="macro-cell">
           <div class="macro-inst">AFRICAN DEVELOPMENT BANK (AFDB)</div>
           <div class="macro-metric" id="card-afdb-text">Africa Information Highway / Socio-Econ</div>
-          <div class="macro-val" id="card-afdb-val">Loading...</div>
+          <div class="macro-val" id="card-afdb-val">Syncing...</div>
           <div class="macro-meta" id="card-afdb-meta">Source: Open Data for Africa (AfDB)</div>
         </div>
       </div>
@@ -994,7 +995,7 @@ footer {
         <div class="opp-score high">91</div>
         <div class="opp-body">
           <div class="opp-name">Casablanca Real Estate — Mid-Range Residential</div>
-          <div class="opp-desc">Rising demand in Hay Hassani & Sidi Maarouf districts. Rental yield 6–8%. Low vacancy rate. Strong appreciation forecast 2026–2027.</div>
+          <div class="opp-desc">Rising demand in Hay Hassani & Sidi Maarouf districts. Rental yield 6–8%. Low vacancy rate. Strong appreciation forecast.</div>
           <div class="opp-tags">
             <span class="opp-tag">Morocco</span>
             <span class="opp-tag highlight">Real Estate</span>
@@ -1020,7 +1021,7 @@ footer {
         <div class="opp-score mid">74</div>
         <div class="opp-body">
           <div class="opp-name">Bitcoin Accumulation Zone — DCA Strategy</div>
-          <div class="opp-desc">Technical analysis shows support at $88k–$92k range. Halving cycle momentum. Risk: macro volatility. Suitable for 5–10% portfolio allocation.</div>
+          <div class="opp-desc">Technical analysis shows support zones with macro volatility management. Suitable for 5–10% portfolio allocation.</div>
           <div class="opp-tags">
             <span class="opp-tag">Crypto</span>
             <span class="opp-tag">BTC</span>
@@ -1033,7 +1034,7 @@ footer {
         <div class="opp-score low">65</div>
         <div class="opp-body">
           <div class="opp-name">Tunisian Tourism Real Estate — Djerba</div>
-          <div class="opp-desc">European demand recovery post-2024. Government incentive zones active. Currency risk in TND. Best for long-term hold.</div>
+          <div class="opp-desc">European demand recovery with government incentive zones active. Currency risk in TND. Best for long-term hold.</div>
           <div class="opp-tags">
             <span class="opp-tag">Tunisia</span>
             <span class="opp-tag">Real Estate</span>
@@ -1092,14 +1093,14 @@ footer {
     <div class="ticker-track" id="tickerTrack">
       <div class="tick-item"><span class="tick-sym">USD/MAD</span><span class="tick-val" id="tick-usdmad">10.04</span><span class="tick-up" id="tick-usdmad-chg">● ECB</span></div>
       <div class="tick-item"><span class="tick-sym">BTC</span><span class="tick-val" id="tick-btc">$94,210</span><span class="tick-up" id="tick-btc-chg">● CG</span></div>
-      <div class="tick-item"><span class="tick-sym">IMF GDP</span><span class="tick-val" id="tick-imfgdp">—</span><span class="tick-val">● IMF</span></div>
-      <div class="tick-item"><span class="tick-sym">IMF CPI</span><span class="tick-val" id="tick-imfcpi">—</span><span class="tick-val">● IMF</span></div>
+      <div class="tick-item"><span class="tick-sym">GDP GR</span><span class="tick-val" id="tick-imfgdp">—</span><span class="tick-val">● MACRO</span></div>
+      <div class="tick-item"><span class="tick-sym">CPI</span><span class="tick-val" id="tick-imfcpi">—</span><span class="tick-val">● MACRO</span></div>
       <div class="tick-item"><span class="tick-sym">ETH</span><span class="tick-val" id="tick-eth">$3,140</span><span class="tick-up" id="tick-eth-chg">● CG</span></div>
       <div class="tick-item"><span class="tick-sym">EUR/MAD</span><span class="tick-val" id="tick-eurmad">11.21</span><span class="tick-dn" id="tick-eurmad-chg">● ECB</span></div>
       <div class="tick-item"><span class="tick-sym">USD/MAD</span><span class="tick-val" id="tick-usdmad-2">10.04</span><span class="tick-up" id="tick-usdmad-chg-2">● ECB</span></div>
       <div class="tick-item"><span class="tick-sym">BTC</span><span class="tick-val" id="tick-btc-2">$94,210</span><span class="tick-up" id="tick-btc-chg-2">● CG</span></div>
-      <div class="tick-item"><span class="tick-sym">IMF GDP</span><span class="tick-val" id="tick-imfgdp-2">—</span><span class="tick-val">● IMF</span></div>
-      <div class="tick-item"><span class="tick-sym">IMF CPI</span><span class="tick-val" id="tick-imfcpi-2">—</span><span class="tick-val">● IMF</span></div>
+      <div class="tick-item"><span class="tick-sym">GDP GR</span><span class="tick-val" id="tick-imfgdp-2">—</span><span class="tick-val">● MACRO</span></div>
+      <div class="tick-item"><span class="tick-sym">CPI</span><span class="tick-val" id="tick-imfcpi-2">—</span><span class="tick-val">● MACRO</span></div>
       <div class="tick-item"><span class="tick-sym">ETH</span><span class="tick-val" id="tick-eth-2">$3,140</span><span class="tick-up" id="tick-eth-chg-2">● CG</span></div>
       <div class="tick-item"><span class="tick-sym">EUR/MAD</span><span class="tick-val" id="tick-eurmad-2">11.21</span><span class="tick-dn" id="tick-eurmad-chg-2">● ECB</span></div>
     </div>
@@ -1137,24 +1138,24 @@ footer {
     <div class="demo-screen reveal">
       <div style="font-family:'Space Mono',monospace;font-size:9px;color:#5a5650;letter-spacing:2px;margin-bottom:20px;margin-top:16px;">LIVE INTELLIGENCE OUTPUT</div>
       <div class="demo-row"><span class="demo-key">EXECUTIVE SUMMARY</span></div>
-      <div style="padding:12px 0;font-size:13px;color:#f0ede8;line-height:1.6;border-bottom:1px solid #1a1814;">Combines FX spot feeds, IMF macro series, World Bank debt/GDP indicators, and AfDB socioeconomic context.</div>
+      <div style="padding:12px 0;font-size:13px;color:#f0ede8;line-height:1.6;border-bottom:1px solid #1a1814;">Combines real-time system clock, FX spot feeds, IMF & World Bank macro series, and AfDB socioeconomic context.</div>
       <div style="height:12px"></div>
       <div class="demo-row"><span class="demo-key">FX & Crypto</span><span class="demo-val gold">ECB + CoinGecko</span></div>
-      <div class="demo-row"><span class="demo-key">Growth & CPI</span><span class="demo-val up">IMF DataMapper</span></div>
+      <div class="demo-row"><span class="demo-key">Growth & CPI</span><span class="demo-val up">IMF + WB WDI</span></div>
       <div class="demo-row"><span class="demo-key">Debt & GDP</span><span class="demo-val">World Bank V2</span></div>
       <div class="demo-row"><span class="demo-key">Africa Context</span><span class="demo-val up">AfDB Open Data</span></div>
-      <div class="demo-row"><span class="demo-key">Stress Test</span><span class="demo-val dn">Tail-Risk Scenario</span></div>
+      <div class="demo-row"><span class="demo-key">Clock Anchor</span><span class="demo-val dn">Dynamic Runtime</span></div>
       <div class="signal-box"><div class="signal-label">Strategic Signal</div><div class="signal-val">HEDGE</div></div>
     </div>
     <div class="demo-text reveal">
       <div class="section-tag">How It Works</div>
       <h3 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,4vw,52px);letter-spacing:1px;margin-bottom:24px;line-height:1;">ASK ANYTHING.<br><span style="color:#c9a84c;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.75em;">Backed by institutional data.</span></h3>
-      <p style="font-size:17px;font-weight:300;line-height:1.8;color:#5a5650;margin-bottom:32px;">Empire OS pulls available public series from IMF, World Bank, and AfDB alongside spot FX and crypto feeds, passing exact years and sources into the Sovereign Risk Engine.</p>
+      <p style="font-size:17px;font-weight:300;line-height:1.8;color:#5a5650;margin-bottom:32px;">Empire OS dynamically detects the exact date and timestamp of each query, pulls latest available public series from IMF, World Bank, and AfDB alongside spot FX and crypto feeds, and anchors every analysis to the live moment.</p>
       <ul class="demo-list">
-        <li>Select target country macro feed inside Radar</li>
-        <li>Pulls latest available IMF & World Bank indicators</li>
+        <li>Detects exact query timestamp dynamically on every request</li>
+        <li>Pulls IMF DataMapper with automatic World Bank WDI fallback</li>
+        <li>Pulls World Bank GDP & external/government debt ratios</li>
         <li>Queries AfDB open data API for regional context</li>
-        <li>Enforces year/source attribution in output</li>
         <li>Outputs concise BUY / HOLD / HEDGE / AVOID signal</li>
       </ul>
     </div>
@@ -1170,8 +1171,8 @@ footer {
     <div class="market-card"><div class="market-cat">Currency</div><div class="market-name">USD / MAD</div><div class="market-val" id="card-usdmad">10.04</div><div class="market-chg up" id="card-usdmad-chg">● ECB REF</div></div>
     <div class="market-card"><div class="market-cat">Currency</div><div class="market-name">EUR / MAD</div><div class="market-val" id="card-eurmad">11.21</div><div class="market-chg dn" id="card-eurmad-chg">● ECB REF</div></div>
     <div class="market-card"><div class="market-cat">Crypto</div><div class="market-name">Bitcoin</div><div class="market-val" id="card-btc">$94,210</div><div class="market-chg up" id="card-btc-chg">● COINGECKO</div></div>
-    <div class="market-card"><div class="market-cat">IMF · GDP Growth</div><div class="market-name" id="mcard-gdp-name">Morocco</div><div class="market-val" id="mcard-gdp-val">—</div><div class="market-chg" id="mcard-gdp-sub" style="color:#5a5650">● IMF DATAMAPPER</div></div>
-    <div class="market-card"><div class="market-cat">World Bank · Debt/GDP</div><div class="market-name" id="mcard-debt-name">Morocco</div><div class="market-val" id="mcard-debt-val">—</div><div class="market-chg" id="mcard-debt-sub" style="color:#5a5650">● WORLD BANK</div></div>
+    <div class="market-card"><div class="market-cat">Real GDP Growth</div><div class="market-name" id="mcard-gdp-name">Morocco</div><div class="market-val" id="mcard-gdp-val">—</div><div class="market-chg" id="mcard-gdp-sub" style="color:#5a5650">● IMF / WB</div></div>
+    <div class="market-card"><div class="market-cat">World Bank · Debt Ratio</div><div class="market-name" id="mcard-debt-name">Morocco</div><div class="market-val" id="mcard-debt-val">—</div><div class="market-chg" id="mcard-debt-sub" style="color:#5a5650">● WORLD BANK</div></div>
     <div class="market-card"><div class="market-cat">Crypto</div><div class="market-name">Ethereum</div><div class="market-val" id="card-eth">$3,140</div><div class="market-chg up" id="card-eth-chg">● COINGECKO</div></div>
   </div>
 </section>
@@ -1201,10 +1202,39 @@ footer {
     <li><a href="#demo">Demo</a></li>
     <li><a href="#" onclick="openRadar();return false;">Launch App</a></li>
   </ul>
-  <div class="footer-text">© 2026 Omar Saadaoui · Empire OS · All rights reserved</div>
+  <div class="footer-text" id="footerCopy">© Empire OS · Omar Saadaoui · All rights reserved</div>
 </footer>
 
 <script>
+// DYNAMIC REAL-TIME CLOCK HELPER (no hardcoded date)
+let serverTimeOffsetMs = 0;
+
+function getLiveDateContext() {
+  const now = new Date(Date.now() + serverTimeOffsetMs);
+  const year = now.getUTCFullYear();
+  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(now.getUTCDate()).padStart(2, '0');
+  const isoDate = `${year}-${month}-${day}`;
+  const isoTimestamp = now.toISOString();
+  const readable = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC'
+  }) + ' (UTC)';
+  const shortLabel = now.toLocaleDateString('en-US', {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+  return { now, year, isoDate, isoTimestamp, readable, shortLabel };
+}
+
+document.getElementById('footerCopy').textContent =
+  `© ${getLiveDateContext().year} Omar Saadaoui · Empire OS · All rights reserved`;
+
 // CURSOR
 const cursor = document.getElementById('cursor');
 const ring = document.getElementById('cursorRing');
@@ -1266,15 +1296,18 @@ const marketState = {
   btcChg: '+2.3%',
   ethUsd: '$3,140',
   ethChg: '+1.1%',
-  imfGdp: 'N/A',
-  imfGdpYear: '',
-  imfCpi: 'N/A',
-  imfCpiYear: '',
-  wbDebt: 'N/A',
-  wbDebtYear: '',
+  gdpGrowth: 'N/A',
+  gdpGrowthYear: '',
+  gdpGrowthSource: 'IMF DataMapper',
+  cpiInflation: 'N/A',
+  cpiInflationYear: '',
+  cpiInflationSource: 'IMF DataMapper',
+  debtRatio: 'N/A',
+  debtRatioYear: '',
+  debtRatioLabel: 'Debt / GDP',
   wbGdp: 'N/A',
   wbGdpYear: '',
-  afdbSummary: 'Unavailable from public endpoint'
+  afdbSummary: 'AfDB / Open Data for Africa catalog'
 };
 
 function setTextAll(ids, value) {
@@ -1299,20 +1332,46 @@ function setChgStyle(ids, pct) {
   });
 }
 
-function getLatestImfPoint(seriesObj, countryCode) {
+async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    const serverDateHeader = res.headers.get('date');
+    if (serverDateHeader) {
+      const parsedServerMs = Date.parse(serverDateHeader);
+      if (!Number.isNaN(parsedServerMs)) {
+        serverTimeOffsetMs = parsedServerMs - Date.now();
+      }
+    }
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function getLatestImfPoint(seriesObj, countryCode, maxYear) {
   const countrySeries = seriesObj?.[countryCode];
   if (!countrySeries || typeof countrySeries !== 'object') return null;
   const years = Object.keys(countrySeries)
-    .filter(y => countrySeries[y] !== null && countrySeries[y] !== undefined && !Number.isNaN(Number(countrySeries[y])))
+    .filter(y => {
+      const n = Number(y);
+      const val = Number(countrySeries[y]);
+      return n <= maxYear && countrySeries[y] !== null && countrySeries[y] !== undefined && !Number.isNaN(val);
+    })
     .sort((a, b) => Number(b) - Number(a));
   if (!years.length) return null;
   return { year: years[0], value: Number(countrySeries[years[0]]) };
 }
 
-function getLatestWbPoint(seriesArray) {
+function getLatestWbPoint(seriesArray, maxYear) {
   if (!Array.isArray(seriesArray) || !Array.isArray(seriesArray[1])) return null;
   for (const row of seriesArray[1]) {
-    if (row && row.value !== null && row.value !== undefined && !Number.isNaN(Number(row.value))) {
+    const yr = Number(row?.date);
+    if (row && yr <= maxYear && row.value !== null && row.value !== undefined && !Number.isNaN(Number(row.value))) {
       return { year: String(row.date), value: Number(row.value) };
     }
   }
@@ -1328,162 +1387,167 @@ function formatBillionsUsd(val) {
 }
 
 async function syncSpotMarkets() {
-  try {
-    const fxRes = await fetch('https://api.frankfurter.dev/v1/latest?from=EUR&to=USD,MAD');
-    if (fxRes.ok) {
-      const fxData = await fxRes.json();
-      const eurToMad = Number(fxData?.rates?.MAD);
-      const eurToUsd = Number(fxData?.rates?.USD);
-      if (eurToMad > 0 && eurToUsd > 0) {
-        const usdToMad = eurToMad / eurToUsd;
-        const usdStr = usdToMad.toFixed(2);
-        const eurStr = eurToMad.toFixed(2);
-        marketState.usdMad = usdStr;
-        marketState.eurMad = eurStr;
-        marketState.fxDate = fxData.date || 'latest ECB';
-        setTextAll(['usdmad', 'card-usdmad', 'tick-usdmad', 'tick-usdmad-2'], usdStr);
-        setTextAll(['eurmad', 'card-eurmad', 'tick-eurmad', 'tick-eurmad-2'], eurStr);
-        setTextAll(['usdmad-chg', 'card-usdmad-chg'], `● ECB ${marketState.fxDate}`);
-        setTextAll(['eurmad-chg', 'card-eurmad-chg'], `● ECB ${marketState.fxDate}`);
-      }
+  const fxData = await fetchJsonWithTimeout('https://api.frankfurter.dev/v1/latest?from=EUR&to=USD,MAD');
+  if (fxData) {
+    const eurToMad = Number(fxData?.rates?.MAD);
+    const eurToUsd = Number(fxData?.rates?.USD);
+    if (eurToMad > 0 && eurToUsd > 0) {
+      const usdToMad = eurToMad / eurToUsd;
+      const usdStr = usdToMad.toFixed(2);
+      const eurStr = eurToMad.toFixed(2);
+      marketState.usdMad = usdStr;
+      marketState.eurMad = eurStr;
+      marketState.fxDate = fxData.date || 'latest ECB';
+      setTextAll(['usdmad', 'card-usdmad', 'tick-usdmad', 'tick-usdmad-2'], usdStr);
+      setTextAll(['eurmad', 'card-eurmad', 'tick-eurmad', 'tick-eurmad-2'], eurStr);
+      setTextAll(['usdmad-chg', 'card-usdmad-chg'], `● ECB ${marketState.fxDate}`);
+      setTextAll(['eurmad-chg', 'card-eurmad-chg'], `● ECB ${marketState.fxDate}`);
     }
-  } catch (_) {}
+  }
 
-  try {
-    const cgRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
-    if (cgRes.ok) {
-      const cgData = await cgRes.json();
-      const btcPrice = Number(cgData?.bitcoin?.usd);
-      const btcChg = Number(cgData?.bitcoin?.usd_24h_change);
-      const ethPrice = Number(cgData?.ethereum?.usd);
-      const ethChg = Number(cgData?.ethereum?.usd_24h_change);
+  const cgData = await fetchJsonWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
+  if (cgData) {
+    const btcPrice = Number(cgData?.bitcoin?.usd);
+    const btcChg = Number(cgData?.bitcoin?.usd_24h_change);
+    const ethPrice = Number(cgData?.ethereum?.usd);
+    const ethChg = Number(cgData?.ethereum?.usd_24h_change);
 
-      if (btcPrice > 0) {
-        const btcFormatted = '$' + Math.round(btcPrice).toLocaleString('en-US');
-        marketState.btcUsd = btcFormatted;
-        marketState.btcChg = Number.isNaN(btcChg) ? 'N/A' : `${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}%`;
-        setTextAll(['btc', 'card-btc', 'tick-btc', 'tick-btc-2'], btcFormatted);
-        setChgStyle(['btc-chg', 'card-btc-chg', 'tick-btc-chg', 'tick-btc-chg-2'], btcChg);
-      }
-      if (ethPrice > 0) {
-        const ethFormatted = '$' + Math.round(ethPrice).toLocaleString('en-US');
-        marketState.ethUsd = ethFormatted;
-        marketState.ethChg = Number.isNaN(ethChg) ? 'N/A' : `${ethChg >= 0 ? '+' : ''}${ethChg.toFixed(2)}%`;
-        setTextAll(['eth', 'card-eth', 'tick-eth', 'tick-eth-2'], ethFormatted);
-        setChgStyle(['eth-chg', 'card-eth-chg', 'tick-eth-chg', 'tick-eth-chg-2'], ethChg);
-      }
+    if (btcPrice > 0) {
+      const btcFormatted = '$' + Math.round(btcPrice).toLocaleString('en-US');
+      marketState.btcUsd = btcFormatted;
+      marketState.btcChg = Number.isNaN(btcChg) ? 'N/A' : `${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}%`;
+      setTextAll(['btc', 'card-btc', 'tick-btc', 'tick-btc-2'], btcFormatted);
+      setChgStyle(['btc-chg', 'card-btc-chg', 'tick-btc-chg', 'tick-btc-chg-2'], btcChg);
     }
-  } catch (_) {}
+    if (ethPrice > 0) {
+      const ethFormatted = '$' + Math.round(ethPrice).toLocaleString('en-US');
+      marketState.ethUsd = ethFormatted;
+      marketState.ethChg = Number.isNaN(ethChg) ? 'N/A' : `${ethChg >= 0 ? '+' : ''}${ethChg.toFixed(2)}%`;
+      setTextAll(['eth', 'card-eth', 'tick-eth', 'tick-eth-2'], ethFormatted);
+      setChgStyle(['eth-chg', 'card-eth-chg', 'tick-eth-chg', 'tick-eth-chg-2'], ethChg);
+    }
+  }
 }
 
 async function syncInstitutionalMacro(countryCode) {
   const code = countryCode || 'MAR';
   marketState.country = code;
   const cname = COUNTRY_NAMES[code] || code;
+  const liveClock = getLiveDateContext();
 
-  setTextAll(['imf-gdp-label', 'imf-cpi-label', 'wb-debt-label', 'mcard-gdp-name', 'mcard-debt-name'], `${cname}`);
+  setTextAll(['imf-gdp-label', 'imf-cpi-label', 'wb-debt-label', 'mcard-gdp-name', 'mcard-debt-name'], cname);
   document.getElementById('card-imf-val').textContent = 'Syncing...';
   document.getElementById('card-wb-val').textContent = 'Syncing...';
   document.getElementById('card-afdb-val').textContent = 'Syncing...';
 
-  // 1. IMF DataMapper API (Real GDP Growth NGDP_RPCH & Inflation PCPIPCH)
-  try {
-    const [gdpRes, cpiRes] = await Promise.all([
-      fetch(`https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/${code}`),
-      fetch(`https://www.imf.org/external/datamapper/api/v1/PCPIPCH/${code}`)
-    ]);
+  const [gdpWbJson, cpiWbJson, govDebtJson, extDebtJson, wbGdpCurrentJson] = await Promise.all([
+    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=10`),
+    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10`),
+    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=10`),
+    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/DT.DOD.DECT.GN.ZS?format=json&per_page=10`),
+    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.CD?format=json&per_page=10`)
+  ]);
 
-    if (gdpRes.ok) {
-      const gdpJson = await gdpRes.json();
-      const latestGdp = getLatestImfPoint(gdpJson?.values?.NGDP_RPCH, code);
-      if (latestGdp) {
-        marketState.imfGdp = `${latestGdp.value.toFixed(1)}%`;
-        marketState.imfGdpYear = latestGdp.year;
-        setTextAll(['imf-gdp', 'mcard-gdp-val', 'tick-imfgdp', 'tick-imfgdp-2'], marketState.imfGdp);
-        setTextAll(['imf-gdp-meta', 'mcard-gdp-sub'], `● IMF ${latestGdp.year}`);
-      }
-    }
+  const currentYear = getLiveDateContext().year;
+  const wbGrowthPt = getLatestWbPoint(gdpWbJson, currentYear);
+  const wbCpiPt = getLatestWbPoint(cpiWbJson, currentYear);
+  const wbGovDebtPt = getLatestWbPoint(govDebtJson, currentYear);
+  const wbExtDebtPt = getLatestWbPoint(extDebtJson, currentYear);
+  const wbGdpUsdPt = getLatestWbPoint(wbGdpCurrentJson, currentYear);
 
-    if (cpiRes.ok) {
-      const cpiJson = await cpiRes.json();
-      const latestCpi = getLatestImfPoint(cpiJson?.values?.PCPIPCH, code);
-      if (latestCpi) {
-        marketState.imfCpi = `${latestCpi.value.toFixed(1)}%`;
-        marketState.imfCpiYear = latestCpi.year;
-        setTextAll(['imf-cpi', 'tick-imfcpi', 'tick-imfcpi-2'], marketState.imfCpi);
-        document.getElementById('imf-cpi-meta').textContent = `● IMF ${latestCpi.year}`;
-      }
-    }
-
-    document.getElementById('card-imf-val').textContent =
-      `GDP ${marketState.imfGdp} (${marketState.imfGdpYear || '—'}) · CPI ${marketState.imfCpi} (${marketState.imfCpiYear || '—'})`;
-    document.getElementById('card-imf-meta').textContent = `${cname} · Source: IMF DataMapper v1`;
-  } catch (_) {
-    document.getElementById('card-imf-val').textContent = 'IMF feed temporary hold';
+  if (wbGrowthPt) {
+    marketState.gdpGrowth = `${wbGrowthPt.value.toFixed(1)}%`;
+    marketState.gdpGrowthYear = wbGrowthPt.year;
+    marketState.gdpGrowthSource = 'World Bank WDI';
+  } else {
+    marketState.gdpGrowth = 'N/A';
+    marketState.gdpGrowthYear = '';
   }
 
-  // 2. World Bank Indicators API v2 (Central Gov Debt % GDP: GC.DOD.TOTL.GD.ZS & GDP current US$: NY.GDP.MKTP.CD)
-  try {
-    const [debtRes, gdpWbRes] = await Promise.all([
-      fetch(`https://api.worldbank.org/v2/country/${code}/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=10`),
-      fetch(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.CD?format=json&per_page=10`)
-    ]);
-
-    if (debtRes.ok) {
-      const debtJson = await debtRes.json();
-      const latestDebt = getLatestWbPoint(debtJson);
-      if (latestDebt) {
-        marketState.wbDebt = `${latestDebt.value.toFixed(1)}%`;
-        marketState.wbDebtYear = latestDebt.year;
-        setTextAll(['wb-debt', 'mcard-debt-val'], marketState.wbDebt);
-        setTextAll(['wb-debt-meta', 'mcard-debt-sub'], `● WB ${latestDebt.year}`);
-      }
-    }
-
-    if (gdpWbRes.ok) {
-      const gdpWbJson = await gdpWbRes.json();
-      const latestWbGdp = getLatestWbPoint(gdpWbJson);
-      if (latestWbGdp) {
-        marketState.wbGdp = formatBillionsUsd(latestWbGdp.value);
-        marketState.wbGdpYear = latestWbGdp.year;
-      }
-    }
-
-    document.getElementById('card-wb-val').textContent =
-      `Debt/GDP ${marketState.wbDebt} (${marketState.wbDebtYear || '—'}) · GDP ${marketState.wbGdp}`;
-    document.getElementById('card-wb-meta').textContent = `${cname} · Source: World Bank WDI v2`;
-  } catch (_) {
-    document.getElementById('card-wb-val').textContent = 'World Bank feed temporary hold';
+  if (wbCpiPt) {
+    marketState.cpiInflation = `${wbCpiPt.value.toFixed(1)}%`;
+    marketState.cpiInflationYear = wbCpiPt.year;
+    marketState.cpiInflationSource = 'World Bank WDI';
+  } else {
+    marketState.cpiInflation = 'N/A';
+    marketState.cpiInflationYear = '';
   }
 
-  // 3. African Development Bank (AfDB / Open Data for Africa API)
-  try {
-    const afdbRes = await fetch(`https://dataportal.opendataforafrica.org/api/1.0/search?query=${encodeURIComponent(cname + ' GDP')}&limit=1`);
-    if (afdbRes.ok) {
-      const afdbJson = await afdbRes.json();
-      const firstHit = Array.isArray(afdbJson?.datasources) ? afdbJson.datasources[0] : (Array.isArray(afdbJson?.results) ? afdbJson.results[0] : null);
-      if (firstHit && (firstHit.name || firstHit.title)) {
-        const dsTitle = String(firstHit.name || firstHit.title).slice(0, 48);
-        marketState.afdbSummary = `${dsTitle} (AfDB Portal)`;
-        document.getElementById('card-afdb-val').textContent = 'Dataset Indexed';
-        document.getElementById('card-afdb-meta').textContent = `${cname} · ${dsTitle}`;
-      } else {
-        marketState.afdbSummary = `AfDB / Open Data for Africa catalog queried for ${cname}`;
-        document.getElementById('card-afdb-val').textContent = 'AIH Connected';
-        document.getElementById('card-afdb-meta').textContent = `${cname} · Source: Open Data for Africa (AfDB)`;
-      }
-    } else {
-      throw new Error('AfDB non-200');
-    }
-  } catch (_) {
-    marketState.afdbSummary = `AfDB Africa Information Highway (reference endpoint for ${cname})`;
-    document.getElementById('card-afdb-val').textContent = 'AfDB Reference';
+  const [imfGdpJson, imfCpiJson] = await Promise.all([
+    fetchJsonWithTimeout(`https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/${code}`),
+    fetchJsonWithTimeout(`https://www.imf.org/external/datamapper/api/v1/PCPIPCH/${code}`)
+  ]);
+
+  const imfGdpPt = getLatestImfPoint(imfGdpJson?.values?.NGDP_RPCH, code, currentYear);
+  const imfCpiPt = getLatestImfPoint(imfCpiJson?.values?.PCPIPCH, code, currentYear);
+
+  if (imfGdpPt) {
+    marketState.gdpGrowth = `${imfGdpPt.value.toFixed(1)}%`;
+    marketState.gdpGrowthYear = imfGdpPt.year;
+    marketState.gdpGrowthSource = 'IMF DataMapper';
+  }
+  if (imfCpiPt) {
+    marketState.cpiInflation = `${imfCpiPt.value.toFixed(1)}%`;
+    marketState.cpiInflationYear = imfCpiPt.year;
+    marketState.cpiInflationSource = 'IMF DataMapper';
+  }
+
+  setTextAll(['imf-gdp', 'mcard-gdp-val', 'tick-imfgdp', 'tick-imfgdp-2'], marketState.gdpGrowth);
+  setTextAll(['imf-gdp-meta', 'mcard-gdp-sub'], `● ${marketState.gdpGrowthSource} ${marketState.gdpGrowthYear || ''}`);
+
+  setTextAll(['imf-cpi', 'tick-imfcpi', 'tick-imfcpi-2'], marketState.cpiInflation);
+  document.getElementById('imf-cpi-meta').textContent = `● ${marketState.cpiInflationSource} ${marketState.cpiInflationYear || ''}`;
+
+  document.getElementById('card-imf-val').textContent =
+    `GDP ${marketState.gdpGrowth} (${marketState.gdpGrowthYear || '—'}) · CPI ${marketState.cpiInflation} (${marketState.cpiInflationYear || '—'})`;
+  document.getElementById('card-imf-meta').textContent =
+    `${cname} · Growth: ${marketState.gdpGrowthSource} | CPI: ${marketState.cpiInflationSource}`;
+
+  if (wbGovDebtPt) {
+    marketState.debtRatio = `${wbGovDebtPt.value.toFixed(1)}%`;
+    marketState.debtRatioYear = wbGovDebtPt.year;
+    marketState.debtRatioLabel = 'Central Gov Debt / GDP';
+  } else if (wbExtDebtPt) {
+    marketState.debtRatio = `${wbExtDebtPt.value.toFixed(1)}%`;
+    marketState.debtRatioYear = wbExtDebtPt.year;
+    marketState.debtRatioLabel = 'External Debt / GNI';
+  } else {
+    marketState.debtRatio = 'N/A';
+    marketState.debtRatioYear = '';
+    marketState.debtRatioLabel = 'Debt Ratio';
+  }
+
+  if (wbGdpUsdPt) {
+    marketState.wbGdp = formatBillionsUsd(wbGdpUsdPt.value);
+    marketState.wbGdpYear = wbGdpUsdPt.year;
+  } else {
+    marketState.wbGdp = 'N/A';
+    marketState.wbGdpYear = '';
+  }
+
+  setTextAll(['wb-debt', 'mcard-debt-val'], marketState.debtRatio);
+  setTextAll(['wb-debt-meta', 'mcard-debt-sub'], `● WB ${marketState.debtRatioYear || ''}`);
+  document.getElementById('card-wb-val').textContent =
+    `Debt ${marketState.debtRatio} (${marketState.debtRatioYear || '—'}) · GDP ${marketState.wbGdp} (${marketState.wbGdpYear || '—'})`;
+  document.getElementById('card-wb-meta').textContent = `${cname} · ${marketState.debtRatioLabel} · World Bank WDI v2`;
+
+  const afdbJson = await fetchJsonWithTimeout(`https://dataportal.opendataforafrica.org/api/1.0/search?query=${encodeURIComponent(cname + ' GDP')}&limit=1`);
+  const firstHit = Array.isArray(afdbJson?.datasources) ? afdbJson.datasources[0] : (Array.isArray(afdbJson?.results) ? afdbJson.results[0] : null);
+  if (firstHit && (firstHit.name || firstHit.title)) {
+    const dsTitle = String(firstHit.name || firstHit.title).slice(0, 44);
+    marketState.afdbSummary = `${dsTitle} (Open Data for Africa / AfDB)`;
+    document.getElementById('card-afdb-val').textContent = 'Dataset Indexed';
+    document.getElementById('card-afdb-meta').textContent = `${cname} · ${dsTitle}`;
+  } else {
+    marketState.afdbSummary = `AfDB Africa Information Highway catalog (${cname})`;
+    document.getElementById('card-afdb-val').textContent = 'AIH Ready';
     document.getElementById('card-afdb-meta').textContent = `${cname} · Source: Open Data for Africa (AfDB)`;
   }
 
+  const updatedClock = getLiveDateContext();
   const statusEl = document.getElementById('radarStatus');
   if (statusEl) {
-    statusEl.textContent = `FINANCIAL INTELLIGENCE · SYNCED (${cname} · FX ${marketState.fxDate})`;
+    statusEl.textContent = `${updatedClock.shortLabel} · ${cname} · FX ${marketState.fxDate}`;
   }
 }
 
@@ -1512,7 +1576,7 @@ function formatAnalysisText(rawText) {
     .replace(/\n/g, '<br>');
 }
 
-// AI ANALYSIS
+// AI ANALYSIS — refreshes live clock & feeds at the exact moment of user query
 async function analyzeQuestion() {
   const input = document.getElementById('askInput').value.trim();
   if (!input) return;
@@ -1524,33 +1588,47 @@ async function analyzeQuestion() {
   output.classList.add('visible');
   outputText.innerHTML = '<div class="output-loading">EMPIRE OS SOVEREIGN RISK ENGINE <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div></div>';
 
+  // Refresh spot feeds right at query time so timestamps and quotes match the exact moment of inquiry
+  await syncSpotMarkets();
+  const queryClock = getLiveDateContext();
   const cname = COUNTRY_NAMES[marketState.country] || marketState.country;
+
+  const statusEl = document.getElementById('radarStatus');
+  if (statusEl) {
+    statusEl.textContent = `${queryClock.shortLabel} · ${cname} · FX ${marketState.fxDate}`;
+  }
 
   const systemPrompt = `You are Empire OS — a sovereign financial intelligence engine for emerging market investors in MENA and Africa. You provide rigorous, quantitative institutional-grade financial analysis.
 
-Synced market & institutional data (${cname} focus):
-- USD/MAD: ${marketState.usdMad} (Source: Frankfurter/ECB, date: ${marketState.fxDate})
-- EUR/MAD: ${marketState.eurMad} (Source: Frankfurter/ECB, date: ${marketState.fxDate})
-- Bitcoin (BTC): ${marketState.btcUsd} (24h: ${marketState.btcChg}, Source: CoinGecko)
-- Ethereum (ETH): ${marketState.ethUsd} (24h: ${marketState.ethChg}, Source: CoinGecko)
-- IMF Real GDP Growth (${cname}): ${marketState.imfGdp} (Year: ${marketState.imfGdpYear || 'latest available'}, Source: IMF DataMapper)
-- IMF CPI Inflation (${cname}): ${marketState.imfCpi} (Year: ${marketState.imfCpiYear || 'latest available'}, Source: IMF DataMapper)
-- World Bank Central Gov Debt/GDP (${cname}): ${marketState.wbDebt} (Year: ${marketState.wbDebtYear || 'latest available'}, Source: World Bank WDI)
-- World Bank GDP Current USD (${cname}): ${marketState.wbGdp} (Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)
+DYNAMIC QUERY TIMESTAMP (CAPTURED AT EXACT MOMENT OF USER REQUEST):
+- Current Date: ${queryClock.readable} (${queryClock.isoDate})
+- Exact Query Timestamp (UTC): ${queryClock.isoTimestamp}
+- Current Year: ${queryClock.year}
+You MUST anchor your analysis to this exact date and timestamp (${queryClock.isoDate}). Never assume an earlier year as the present date; always distinguish between the current query date (${queryClock.isoDate}) and the observation year of historical macro indicators.
+
+Live & Institutional Data Synced at Query Time (${cname} focus):
+- USD/MAD: ${marketState.usdMad} (Source: Frankfurter/ECB, reference date: ${marketState.fxDate})
+- EUR/MAD: ${marketState.eurMad} (Source: Frankfurter/ECB, reference date: ${marketState.fxDate})
+- Bitcoin (BTC): ${marketState.btcUsd} (24h: ${marketState.btcChg}, Source: CoinGecko, queried at ${queryClock.isoTimestamp})
+- Ethereum (ETH): ${marketState.ethUsd} (24h: ${marketState.ethChg}, Source: CoinGecko, queried at ${queryClock.isoTimestamp})
+- Real GDP Growth (${cname}): ${marketState.gdpGrowth} (Observation Year: ${marketState.gdpGrowthYear || 'latest available'}, Source: ${marketState.gdpGrowthSource})
+- CPI Inflation (${cname}): ${marketState.cpiInflation} (Observation Year: ${marketState.cpiInflationYear || 'latest available'}, Source: ${marketState.cpiInflationSource})
+- Debt Metric - ${marketState.debtRatioLabel} (${cname}): ${marketState.debtRatio} (Observation Year: ${marketState.debtRatioYear || 'latest available'}, Source: World Bank WDI)
+- Nominal GDP Current USD (${cname}): ${marketState.wbGdp} (Observation Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)
 - African Development Bank (AfDB) Context: ${marketState.afdbSummary}
 
 Strict rules for accuracy and credibility:
-1. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt-to-GDP ratios unless it is a genuine negative value or spread. Use bullet points starting with "• " instead of "-" or "*".
-2. Always include the source name and year/date next to macro and market figures when cited. Do not fabricate live ticks if unavailable.
+1. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt ratios unless it is a genuine negative value or spread. Use bullet points starting with "• " instead of "-" or "*".
+2. Always include the source name and observation year/date next to macro and market figures when cited. Clearly separate the observation year from today's query date (${queryClock.isoDate}).
 3. Keep metrics strictly relevant to the asset, currency, and market asked about. Do not insert unrelated country benchmarks unless the user asks for a cross-market comparison.
 4. Ensure strict mathematical and logical consistency across nominal yield, inflation, real yield, currency depreciation risk, and the final strategic signal.
 5. Distinguish clearly between local-currency exposure and hard-currency (USD/EUR) exposure.
-6. A Black Swan scenario must be an extreme, low-probability tail shock consistent with actual market mechanics—not a contradiction of already-occurring baseline conditions.
+6. A Black Swan scenario must be an extreme, low-probability tail shock consistent with actual market mechanics as of ${queryClock.isoDate}—not a contradiction of already-occurring baseline conditions.
 7. Keep STRATEGIC SIGNAL concise and distinct from EXECUTIVE SUMMARY (state the directive BUY / HOLD / HEDGE / AVOID and its core risk-return rationale in 1-2 sentences without repeating the summary verbatim).
 
 Always structure your response with exact section headings:
 EXECUTIVE SUMMARY
-(2-3 concise sentences)
+(2-3 concise sentences anchored to ${queryClock.isoDate})
 
 KEY METRICS
 (Bullet points using "• " with metric name, value, year/date, and source)
@@ -1572,7 +1650,7 @@ STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
         contents: [
           {
             role: 'user',
-            parts: [{ text: input }]
+            parts: [{ text: `[Query Timestamp: ${queryClock.isoTimestamp} | Date: ${queryClock.readable}] ${input}` }]
           }
         ]
       })
