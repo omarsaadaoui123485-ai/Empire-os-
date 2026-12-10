@@ -1138,9 +1138,9 @@ footer {
     <div class="demo-screen reveal">
       <div style="font-family:'Space Mono',monospace;font-size:9px;color:#5a5650;letter-spacing:2px;margin-bottom:20px;margin-top:16px;">LIVE INTELLIGENCE OUTPUT</div>
       <div class="demo-row"><span class="demo-key">EXECUTIVE SUMMARY</span></div>
-      <div style="padding:12px 0;font-size:13px;color:#f0ede8;line-height:1.6;border-bottom:1px solid #1a1814;">Combines real-time system clock, FX spot feeds, IMF & World Bank macro series, and AfDB socioeconomic context.</div>
+      <div style="padding:12px 0;font-size:13px;color:#f0ede8;line-height:1.6;border-bottom:1px solid #1a1814;">Combines real-time system clock, Worker market feed, IMF & World Bank macro series, and AfDB socioeconomic context.</div>
       <div style="height:12px"></div>
-      <div class="demo-row"><span class="demo-key">FX & Crypto</span><span class="demo-val gold">ER-API + Binance</span></div>
+      <div class="demo-row"><span class="demo-key">FX & Crypto</span><span class="demo-val gold">/api/markets</span></div>
       <div class="demo-row"><span class="demo-key">Growth & CPI</span><span class="demo-val up">IMF + WB WDI</span></div>
       <div class="demo-row"><span class="demo-key">Debt & GDP</span><span class="demo-val">World Bank V2</span></div>
       <div class="demo-row"><span class="demo-key">Africa Context</span><span class="demo-val up">AfDB Open Data</span></div>
@@ -1150,11 +1150,11 @@ footer {
     <div class="demo-text reveal">
       <div class="section-tag">How It Works</div>
       <h3 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,4vw,52px);letter-spacing:1px;margin-bottom:24px;line-height:1;">ASK ANYTHING.<br><span style="color:#c9a84c;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.75em;">Backed by institutional data.</span></h3>
-      <p style="font-size:17px;font-weight:300;line-height:1.8;color:#5a5650;margin-bottom:32px;">Empire OS dynamically detects the exact date and timestamp of each query, pulls live FX and crypto spot rates alongside IMF, World Bank, and AfDB macro series, and anchors every analysis to the live moment.</p>
+      <p style="font-size:17px;font-weight:300;line-height:1.8;color:#5a5650;margin-bottom:32px;">Empire OS dynamically detects the exact date and timestamp of each query, pulls live FX and crypto spot rates via the Worker alongside IMF, World Bank, and AfDB macro series, and anchors every analysis to the live moment.</p>
       <ul class="demo-list">
         <li>Detects exact query timestamp dynamically on every request</li>
-        <li>Live USD/MAD & EUR/MAD spot rates with fallback chain</li>
-        <li>Live BTC & ETH spot prices + 24h change from Binance</li>
+        <li>Live USD/MAD & EUR/MAD spot rates via Worker & fallback chain</li>
+        <li>Live BTC & ETH spot prices + 24h change with multi-source fallback</li>
         <li>Pulls IMF DataMapper + World Bank WDI + AfDB data</li>
         <li>Outputs concise BUY / HOLD / HEDGE / AVOID signal</li>
       </ul>
@@ -1295,10 +1295,10 @@ const marketState = {
   fxDate: 'live',
   btcUsd: 'N/A',
   btcChg: 'N/A',
-  btcSource: 'Binance',
+  btcSource: 'Worker Feed',
   ethUsd: 'N/A',
   ethChg: 'N/A',
-  ethSource: 'Binance',
+  ethSource: 'Worker Feed',
   gdpGrowth: 'N/A',
   gdpGrowthYear: '',
   gdpGrowthSource: 'IMF DataMapper',
@@ -1312,6 +1312,8 @@ const marketState = {
   wbGdpYear: '',
   afdbSummary: 'AfDB / Open Data for Africa catalog'
 };
+
+let latestWorkerBundle = null;
 
 function setTextAll(ids, value) {
   ids.forEach(id => {
@@ -1338,7 +1340,7 @@ function setChgStyle(ids, pct, tagPrefix = '') {
   });
 }
 
-async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+async function fetchJsonWithTimeout(url, timeoutMs = 5500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -1392,138 +1394,102 @@ function formatBillionsUsd(val) {
   return '$' + num.toLocaleString('en-US', { maximumFractionDigits: 0 });
 }
 
-function formatCryptoUsd(price) {
-  const n = Number(price);
-  if (Number.isNaN(n) || n <= 0) return 'N/A';
-  if (n >= 1000) {
-    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+function formatUsdAmount(n) {
+  const num = Number(n);
+  if (Number.isNaN(num) || num <= 0) return 'N/A';
+  if (num >= 1000) {
+    return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
   }
-  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-async function syncFxRates() {
-  // Primary: Open ExchangeRate API (supports MAD & EUR directly with UTC timestamp)
-  const erData = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD');
-  if (erData && erData.result === 'success' && erData.rates) {
-    const madPerUsd = Number(erData.rates.MAD);
-    const usdPerEur = erData.rates.EUR ? (1 / Number(erData.rates.EUR)) : NaN;
-    if (madPerUsd > 0 && usdPerEur > 0) {
-      const eurToMad = madPerUsd * usdPerEur;
-      const usdStr = madPerUsd.toFixed(2);
-      const eurStr = eurToMad.toFixed(2);
-      const updateDate = erData.time_last_update_utc
-        ? erData.time_last_update_utc.replace(/\s+00:00:00.*$/, '').replace(/^[A-Za-z]+,\s*/, '')
-        : getLiveDateContext().isoDate;
+function applyCryptoUi(btcPrice, btcChg, ethPrice, ethChg, sourceLabel) {
+  const btcFmt = formatUsdAmount(btcPrice);
+  const ethFmt = formatUsdAmount(ethPrice);
 
-      marketState.usdMad = usdStr;
-      marketState.eurMad = eurStr;
-      marketState.fxSource = 'Open ER-API';
-      marketState.fxDate = updateDate;
+  marketState.btcUsd = btcFmt;
+  marketState.btcChg = (btcChg === null || btcChg === undefined || Number.isNaN(Number(btcChg)))
+    ? 'N/A'
+    : `${Number(btcChg) >= 0 ? '+' : ''}${Number(btcChg).toFixed(2)}%`;
+  marketState.btcSource = sourceLabel || 'Live Feed';
 
-      setTextAll(['usdmad', 'card-usdmad', 'tick-usdmad', 'tick-usdmad-2'], usdStr);
-      setTextAll(['eurmad', 'card-eurmad', 'tick-eurmad', 'tick-eurmad-2'], eurStr);
-      setTextAll(['usdmad-chg', 'card-usdmad-chg'], `● ER-API · ${updateDate}`);
-      setTextAll(['eurmad-chg', 'card-eurmad-chg'], `● ER-API · ${updateDate}`);
-      setTextAll(['tick-usdmad-chg', 'tick-usdmad-chg-2'], '● ER-API');
-      setTextAll(['tick-eurmad-chg', 'tick-eurmad-chg-2'], '● ER-API');
-      return;
-    }
-  }
+  marketState.ethUsd = ethFmt;
+  marketState.ethChg = (ethChg === null || ethChg === undefined || Number.isNaN(Number(ethChg)))
+    ? 'N/A'
+    : `${Number(ethChg) >= 0 ? '+' : ''}${Number(ethChg).toFixed(2)}%`;
+  marketState.ethSource = sourceLabel || 'Live Feed';
 
-  // Secondary: ExchangeRate-API v4
-  const v4Data = await fetchJsonWithTimeout('https://api.exchangerate-api.com/v4/latest/USD');
-  if (v4Data && v4Data.rates) {
-    const madPerUsd = Number(v4Data.rates.MAD);
-    const usdPerEur = v4Data.rates.EUR ? (1 / Number(v4Data.rates.EUR)) : NaN;
-    if (madPerUsd > 0 && usdPerEur > 0) {
-      const eurToMad = madPerUsd * usdPerEur;
-      const usdStr = madPerUsd.toFixed(2);
-      const eurStr = eurToMad.toFixed(2);
-      const updateDate = v4Data.date || getLiveDateContext().isoDate;
+  setTextAll(['btc', 'card-btc', 'tick-btc', 'tick-btc-2'], btcFmt);
+  setChgStyle(['btc-chg', 'card-btc-chg'], btcChg, marketState.btcSource);
+  setChgStyle(['tick-btc-chg', 'tick-btc-chg-2'], btcChg);
 
-      marketState.usdMad = usdStr;
-      marketState.eurMad = eurStr;
-      marketState.fxSource = 'ExchangeRate-API';
-      marketState.fxDate = updateDate;
-
-      setTextAll(['usdmad', 'card-usdmad', 'tick-usdmad', 'tick-usdmad-2'], usdStr);
-      setTextAll(['eurmad', 'card-eurmad', 'tick-eurmad', 'tick-eurmad-2'], eurStr);
-      setTextAll(['usdmad-chg', 'card-usdmad-chg'], `● EX-API · ${updateDate}`);
-      setTextAll(['eurmad-chg', 'card-eurmad-chg'], `● EX-API · ${updateDate}`);
-      setTextAll(['tick-usdmad-chg', 'tick-usdmad-chg-2'], '● EX-API');
-      setTextAll(['tick-eurmad-chg', 'tick-eurmad-chg-2'], '● EX-API');
-    }
-  }
+  setTextAll(['eth', 'card-eth', 'tick-eth', 'tick-eth-2'], ethFmt);
+  setChgStyle(['eth-chg', 'card-eth-chg'], ethChg, marketState.ethSource);
+  setChgStyle(['tick-eth-chg', 'tick-eth-chg-2'], ethChg);
 }
 
-async function syncCryptoRates() {
-  // Primary: Binance 24hr Ticker API (real-time spot price + 24h % change)
-  const binanceArr = await fetchJsonWithTimeout('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22%5D');
-  if (Array.isArray(binanceArr) && binanceArr.length > 0) {
-    const btcRow = binanceArr.find(x => x.symbol === 'BTCUSDT');
-    const ethRow = binanceArr.find(x => x.symbol === 'ETHUSDT');
+function applyFxUi(usdMad, eurMad, sourceLabel, updatedAt) {
+  const usdStr = (usdMad && usdMad !== 'N/A' && !Number.isNaN(Number(usdMad))) ? Number(usdMad).toFixed(2) : 'N/A';
+  const eurStr = (eurMad && eurMad !== 'N/A' && !Number.isNaN(Number(eurMad))) ? Number(eurMad).toFixed(2) : 'N/A';
+  const dateShort = updatedAt
+    ? String(updatedAt).replace(/\s+00:00:00.*$/, '').replace(/^[A-Za-z]+,\s*/, '')
+    : getLiveDateContext().isoDate;
 
-    if (btcRow && Number(btcRow.lastPrice) > 0) {
-      const btcPrice = Number(btcRow.lastPrice);
-      const btcPct = Number(btcRow.priceChangePercent);
-      const btcFmt = formatCryptoUsd(btcPrice);
+  marketState.usdMad = usdStr;
+  marketState.eurMad = eurStr;
+  marketState.fxSource = sourceLabel || 'Live FX';
+  marketState.fxDate = dateShort;
 
-      marketState.btcUsd = btcFmt;
-      marketState.btcChg = Number.isNaN(btcPct) ? 'N/A' : `${btcPct >= 0 ? '+' : ''}${btcPct.toFixed(2)}%`;
-      marketState.btcSource = 'Binance Spot';
-
-      setTextAll(['btc', 'card-btc', 'tick-btc', 'tick-btc-2'], btcFmt);
-      setChgStyle(['btc-chg', 'card-btc-chg'], btcPct, 'BINANCE');
-      setChgStyle(['tick-btc-chg', 'tick-btc-chg-2'], btcPct);
-    }
-
-    if (ethRow && Number(ethRow.lastPrice) > 0) {
-      const ethPrice = Number(ethRow.lastPrice);
-      const ethPct = Number(ethRow.priceChangePercent);
-      const ethFmt = formatCryptoUsd(ethPrice);
-
-      marketState.ethUsd = ethFmt;
-      marketState.ethChg = Number.isNaN(ethPct) ? 'N/A' : `${ethPct >= 0 ? '+' : ''}${ethPct.toFixed(2)}%`;
-      marketState.ethSource = 'Binance Spot';
-
-      setTextAll(['eth', 'card-eth', 'tick-eth', 'tick-eth-2'], ethFmt);
-      setChgStyle(['eth-chg', 'card-eth-chg'], ethPct, 'BINANCE');
-      setChgStyle(['tick-eth-chg', 'tick-eth-chg-2'], ethPct);
-    }
-    return;
-  }
-
-  // Fallback: CoinGecko
-  const cgData = await fetchJsonWithTimeout('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd&include_24hr_change=true');
-  if (cgData) {
-    const btcPrice = Number(cgData?.bitcoin?.usd);
-    const btcChg = Number(cgData?.bitcoin?.usd_24h_change);
-    const ethPrice = Number(cgData?.ethereum?.usd);
-    const ethChg = Number(cgData?.ethereum?.usd_24h_change);
-
-    if (btcPrice > 0) {
-      const btcFmt = formatCryptoUsd(btcPrice);
-      marketState.btcUsd = btcFmt;
-      marketState.btcChg = Number.isNaN(btcChg) ? 'N/A' : `${btcChg >= 0 ? '+' : ''}${btcChg.toFixed(2)}%`;
-      marketState.btcSource = 'CoinGecko';
-      setTextAll(['btc', 'card-btc', 'tick-btc', 'tick-btc-2'], btcFmt);
-      setChgStyle(['btc-chg', 'card-btc-chg'], btcChg, 'CG');
-      setChgStyle(['tick-btc-chg', 'tick-btc-chg-2'], btcChg);
-    }
-    if (ethPrice > 0) {
-      const ethFmt = formatCryptoUsd(ethPrice);
-      marketState.ethUsd = ethFmt;
-      marketState.ethChg = Number.isNaN(ethChg) ? 'N/A' : `${ethChg >= 0 ? '+' : ''}${ethChg.toFixed(2)}%`;
-      marketState.ethSource = 'CoinGecko';
-      setTextAll(['eth', 'card-eth', 'tick-eth', 'tick-eth-2'], ethFmt);
-      setChgStyle(['eth-chg', 'card-eth-chg'], ethChg, 'CG');
-      setChgStyle(['tick-eth-chg', 'tick-eth-chg-2'], ethChg);
-    }
-  }
+  setTextAll(['usdmad', 'card-usdmad', 'tick-usdmad', 'tick-usdmad-2'], usdStr);
+  setTextAll(['eurmad', 'card-eurmad', 'tick-eurmad', 'tick-eurmad-2'], eurStr);
+  setTextAll(['usdmad-chg', 'card-usdmad-chg'], `● ${marketState.fxSource} · ${dateShort}`);
+  setTextAll(['eurmad-chg', 'card-eurmad-chg'], `● ${marketState.fxSource} · ${dateShort}`);
+  setTextAll(['tick-usdmad-chg', 'tick-usdmad-chg-2'], `● ${marketState.fxSource}`);
+  setTextAll(['tick-eurmad-chg', 'tick-eurmad-chg-2'], `● ${marketState.fxSource}`);
 }
 
-async function syncSpotMarkets() {
-  await Promise.all([syncFxRates(), syncCryptoRates()]);
+async function syncSpotMarkets(countryCode = marketState.country) {
+  const code = countryCode || 'MAR';
+  const workerBundle = await fetchJsonWithTimeout(`/api/markets?country=${encodeURIComponent(code)}`, 6000);
+
+  if (workerBundle) {
+    latestWorkerBundle = workerBundle;
+    if (workerBundle.serverTimestamp) {
+      const srvMs = Date.parse(workerBundle.serverTimestamp);
+      if (!Number.isNaN(srvMs)) serverTimeOffsetMs = srvMs - Date.now();
+    }
+    if (workerBundle.fx) {
+      applyFxUi(workerBundle.fx.usdMad, workerBundle.fx.eurMad, workerBundle.fx.source, workerBundle.fx.updatedAt);
+    }
+    if (workerBundle.crypto) {
+      applyCryptoUi(
+        workerBundle.crypto.btcPrice,
+        workerBundle.crypto.btcChange24h,
+        workerBundle.crypto.ethPrice,
+        workerBundle.crypto.ethChange24h,
+        workerBundle.crypto.source
+      );
+    }
+    return workerBundle;
+  }
+
+  latestWorkerBundle = null;
+  const er = await fetchJsonWithTimeout('https://open.er-api.com/v6/latest/USD', 4500);
+  if (er && er.result === 'success' && er.rates?.MAD && er.rates?.EUR) {
+    const mad = Number(er.rates.MAD);
+    const eur = mad / Number(er.rates.EUR);
+    applyFxUi(mad, eur, 'Open ER-API', er.time_last_update_utc);
+  }
+
+  const cc = await fetchJsonWithTimeout('https://api.coincap.io/v2/assets?ids=bitcoin,ethereum', 4500);
+  if (cc && Array.isArray(cc.data)) {
+    const btc = cc.data.find(a => a.id === 'bitcoin');
+    const eth = cc.data.find(a => a.id === 'ethereum');
+    if (btc && eth) {
+      applyCryptoUi(btc.priceUsd, btc.changePercent24Hr, eth.priceUsd, eth.changePercent24Hr, 'CoinCap');
+    }
+  }
+  return null;
 }
 
 async function syncInstitutionalMacro(countryCode) {
@@ -1536,56 +1502,68 @@ async function syncInstitutionalMacro(countryCode) {
   document.getElementById('card-wb-val').textContent = 'Syncing...';
   document.getElementById('card-afdb-val').textContent = 'Syncing...';
 
-  const [gdpWbJson, cpiWbJson, govDebtJson, extDebtJson, wbGdpCurrentJson] = await Promise.all([
-    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=10`),
-    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10`),
-    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=10`),
-    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/DT.DOD.DECT.GN.ZS?format=json&per_page=10`),
-    fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.CD?format=json&per_page=10`)
-  ]);
+  let bundle = latestWorkerBundle && latestWorkerBundle.country === code ? latestWorkerBundle : null;
+  if (!bundle) {
+    bundle = await syncSpotMarkets(code);
+  }
 
-  const currentYear = getLiveDateContext().year;
-  const wbGrowthPt = getLatestWbPoint(gdpWbJson, currentYear);
-  const wbCpiPt = getLatestWbPoint(cpiWbJson, currentYear);
-  const wbGovDebtPt = getLatestWbPoint(govDebtJson, currentYear);
-  const wbExtDebtPt = getLatestWbPoint(extDebtJson, currentYear);
-  const wbGdpUsdPt = getLatestWbPoint(wbGdpCurrentJson, currentYear);
+  if (bundle && bundle.macro) {
+    marketState.gdpGrowth = bundle.macro.gdpGrowth || 'N/A';
+    marketState.gdpGrowthYear = bundle.macro.gdpGrowthYear || '';
+    marketState.gdpGrowthSource = bundle.macro.gdpGrowthSource || 'World Bank WDI';
 
-  if (wbGrowthPt) {
-    marketState.gdpGrowth = `${wbGrowthPt.value.toFixed(1)}%`;
-    marketState.gdpGrowthYear = wbGrowthPt.year;
-    marketState.gdpGrowthSource = 'World Bank WDI';
+    marketState.cpiInflation = bundle.macro.cpiInflation || 'N/A';
+    marketState.cpiInflationYear = bundle.macro.cpiInflationYear || '';
+    marketState.cpiInflationSource = bundle.macro.cpiInflationSource || 'World Bank WDI';
+
+    marketState.debtRatio = bundle.macro.debtRatio || 'N/A';
+    marketState.debtRatioYear = bundle.macro.debtRatioYear || '';
+    marketState.debtRatioLabel = bundle.macro.debtLabel || 'Debt Ratio';
+
+    if (bundle.macro.wbGdpValue !== null && bundle.macro.wbGdpValue !== undefined) {
+      marketState.wbGdp = formatBillionsUsd(bundle.macro.wbGdpValue);
+      marketState.wbGdpYear = bundle.macro.wbGdpYear || '';
+    } else {
+      marketState.wbGdp = 'N/A';
+      marketState.wbGdpYear = '';
+    }
   } else {
-    marketState.gdpGrowth = 'N/A';
-    marketState.gdpGrowthYear = '';
-  }
+    const currentYear = getLiveDateContext().year;
+    const [gdpWbJson, cpiWbJson, govDebtJson, extDebtJson, wbGdpCurrentJson, imfGdpJson, imfCpiJson] = await Promise.all([
+      fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=10`),
+      fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/FP.CPI.TOTL.ZG?format=json&per_page=10`),
+      fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=10`),
+      fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/DT.DOD.DECT.GN.ZS?format=json&per_page=10`),
+      fetchJsonWithTimeout(`https://api.worldbank.org/v2/country/${code}/indicator/NY.GDP.MKTP.CD?format=json&per_page=10`),
+      fetchJsonWithTimeout(`https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/${code}`),
+      fetchJsonWithTimeout(`https://www.imf.org/external/datamapper/api/v1/PCPIPCH/${code}`)
+    ]);
 
-  if (wbCpiPt) {
-    marketState.cpiInflation = `${wbCpiPt.value.toFixed(1)}%`;
-    marketState.cpiInflationYear = wbCpiPt.year;
-    marketState.cpiInflationSource = 'World Bank WDI';
-  } else {
-    marketState.cpiInflation = 'N/A';
-    marketState.cpiInflationYear = '';
-  }
+    const wbGrowthPt = getLatestWbPoint(gdpWbJson, currentYear);
+    const wbCpiPt = getLatestWbPoint(cpiWbJson, currentYear);
+    const wbGovDebtPt = getLatestWbPoint(govDebtJson, currentYear);
+    const wbExtDebtPt = getLatestWbPoint(extDebtJson, currentYear);
+    const wbGdpUsdPt = getLatestWbPoint(wbGdpCurrentJson, currentYear);
+    const imfGdpPt = getLatestImfPoint(imfGdpJson?.values?.NGDP_RPCH, code, currentYear);
+    const imfCpiPt = getLatestImfPoint(imfCpiJson?.values?.PCPIPCH, code, currentYear);
 
-  const [imfGdpJson, imfCpiJson] = await Promise.all([
-    fetchJsonWithTimeout(`https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/${code}`),
-    fetchJsonWithTimeout(`https://www.imf.org/external/datamapper/api/v1/PCPIPCH/${code}`)
-  ]);
+    const growthPt = imfGdpPt || wbGrowthPt;
+    marketState.gdpGrowth = growthPt ? `${growthPt.value.toFixed(1)}%` : 'N/A';
+    marketState.gdpGrowthYear = growthPt ? growthPt.year : '';
+    marketState.gdpGrowthSource = imfGdpPt ? 'IMF DataMapper' : (wbGrowthPt ? 'World Bank WDI' : 'N/A');
 
-  const imfGdpPt = getLatestImfPoint(imfGdpJson?.values?.NGDP_RPCH, code, currentYear);
-  const imfCpiPt = getLatestImfPoint(imfCpiJson?.values?.PCPIPCH, code, currentYear);
+    const cpiPt = imfCpiPt || wbCpiPt;
+    marketState.cpiInflation = cpiPt ? `${cpiPt.value.toFixed(1)}%` : 'N/A';
+    marketState.cpiInflationYear = cpiPt ? cpiPt.year : '';
+    marketState.cpiInflationSource = imfCpiPt ? 'IMF DataMapper' : (wbCpiPt ? 'World Bank WDI' : 'N/A');
 
-  if (imfGdpPt) {
-    marketState.gdpGrowth = `${imfGdpPt.value.toFixed(1)}%`;
-    marketState.gdpGrowthYear = imfGdpPt.year;
-    marketState.gdpGrowthSource = 'IMF DataMapper';
-  }
-  if (imfCpiPt) {
-    marketState.cpiInflation = `${imfCpiPt.value.toFixed(1)}%`;
-    marketState.cpiInflationYear = imfCpiPt.year;
-    marketState.cpiInflationSource = 'IMF DataMapper';
+    const debtPt = wbGovDebtPt || wbExtDebtPt;
+    marketState.debtRatio = debtPt ? `${debtPt.value.toFixed(1)}%` : 'N/A';
+    marketState.debtRatioYear = debtPt ? debtPt.year : '';
+    marketState.debtRatioLabel = wbGovDebtPt ? 'Central Gov Debt / GDP' : (wbExtDebtPt ? 'External Debt / GNI' : 'Debt Ratio');
+
+    marketState.wbGdp = wbGdpUsdPt ? formatBillionsUsd(wbGdpUsdPt.value) : 'N/A';
+    marketState.wbGdpYear = wbGdpUsdPt ? wbGdpUsdPt.year : '';
   }
 
   setTextAll(['imf-gdp', 'mcard-gdp-val', 'tick-imfgdp', 'tick-imfgdp-2'], marketState.gdpGrowth);
@@ -1598,28 +1576,6 @@ async function syncInstitutionalMacro(countryCode) {
     `GDP ${marketState.gdpGrowth} (${marketState.gdpGrowthYear || '—'}) · CPI ${marketState.cpiInflation} (${marketState.cpiInflationYear || '—'})`;
   document.getElementById('card-imf-meta').textContent =
     `${cname} · Growth: ${marketState.gdpGrowthSource} | CPI: ${marketState.cpiInflationSource}`;
-
-  if (wbGovDebtPt) {
-    marketState.debtRatio = `${wbGovDebtPt.value.toFixed(1)}%`;
-    marketState.debtRatioYear = wbGovDebtPt.year;
-    marketState.debtRatioLabel = 'Central Gov Debt / GDP';
-  } else if (wbExtDebtPt) {
-    marketState.debtRatio = `${wbExtDebtPt.value.toFixed(1)}%`;
-    marketState.debtRatioYear = wbExtDebtPt.year;
-    marketState.debtRatioLabel = 'External Debt / GNI';
-  } else {
-    marketState.debtRatio = 'N/A';
-    marketState.debtRatioYear = '';
-    marketState.debtRatioLabel = 'Debt Ratio';
-  }
-
-  if (wbGdpUsdPt) {
-    marketState.wbGdp = formatBillionsUsd(wbGdpUsdPt.value);
-    marketState.wbGdpYear = wbGdpUsdPt.year;
-  } else {
-    marketState.wbGdp = 'N/A';
-    marketState.wbGdpYear = '';
-  }
 
   setTextAll(['wb-debt', 'mcard-debt-val'], marketState.debtRatio);
   setTextAll(['wb-debt-meta', 'mcard-debt-sub'], `● WB ${marketState.debtRatioYear || ''}`);
@@ -1648,12 +1604,16 @@ async function syncInstitutionalMacro(countryCode) {
 }
 
 function handleCountryChange() {
+  latestWorkerBundle = null;
   const selected = document.getElementById('countrySelect').value;
   syncInstitutionalMacro(selected);
 }
 
-syncSpotMarkets();
-syncInstitutionalMacro('MAR');
+(async function initRadar() {
+  const bundle = await syncSpotMarkets('MAR');
+  if (bundle) latestWorkerBundle = bundle;
+  await syncInstitutionalMacro('MAR');
+})();
 
 function escapeHtml(str) {
   return String(str)
@@ -1684,7 +1644,11 @@ async function analyzeQuestion() {
   output.classList.add('visible');
   outputText.innerHTML = '<div class="output-loading">EMPIRE OS SOVEREIGN RISK ENGINE <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div></div>';
 
-  await syncSpotMarkets();
+  latestWorkerBundle = null;
+  const bundle = await syncSpotMarkets(marketState.country);
+  if (bundle) latestWorkerBundle = bundle;
+  await syncInstitutionalMacro(marketState.country);
+
   const queryClock = getLiveDateContext();
   const cname = COUNTRY_NAMES[marketState.country] || marketState.country;
 
