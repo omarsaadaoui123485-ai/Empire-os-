@@ -732,7 +732,10 @@ footer {
   font-weight: 300;
   line-height: 1.8;
   color: #f0ede8;
-  white-space: pre-wrap;
+}
+.output-text strong {
+  color: #e8c870;
+  font-weight: 600;
 }
 .output-loading {
   display: flex;
@@ -1140,6 +1143,20 @@ document.getElementById('radarOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeRadar();
 });
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function formatAnalysisText(rawText) {
+  const escaped = escapeHtml(rawText);
+  return escaped
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
 // AI ANALYSIS
 async function analyzeQuestion() {
   const input = document.getElementById('askInput').value.trim();
@@ -1152,24 +1169,28 @@ async function analyzeQuestion() {
   output.classList.add('visible');
   outputText.innerHTML = '<div class="output-loading">EMPIRE OS SOVEREIGN RISK ENGINE <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div></div>';
 
-  const systemPrompt = `You are Empire OS — a sovereign financial intelligence engine for emerging market investors in MENA and Africa. You provide institutional-grade financial analysis.
+  const systemPrompt = `You are Empire OS — a sovereign financial intelligence engine for emerging market investors in MENA and Africa. You provide rigorous, quantitative institutional-grade financial analysis.
 
-Current market data:
-- USD/MAD: 10.04 (+0.12%)
-- EUR/MAD: 11.21 (-0.08%)
-- Bitcoin: $94,210 (+2.3%)
-- MASI (CSE): 13,842 (+0.44%)
-- BAM Rate: 2.75% (STABLE)
-- Gold: $2,318 (+0.5%)
-- ETH: $3,140 (+1.1%)
+Strict rules for accuracy and credibility:
+1. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt-to-GDP ratios unless it is a genuine negative value or spread.
+2. Never invent unverified live prices as real-time ticks. Whenever citing a macro metric, interest rate, yield, or exchange rate, clearly state its time context or mark it as approximate/reference (e.g., "ref/approx." or period/date if known), and never claim unverified figures are live today.
+3. Keep metrics strictly relevant to the asset, currency, and market asked about. Do not insert unrelated country benchmarks unless the user asks for a cross-market comparison.
+4. Ensure strict mathematical and logical consistency across nominal yield, inflation, real yield, currency depreciation risk, and the final strategic signal.
+5. Distinguish clearly between local-currency exposure and hard-currency (USD/EUR) exposure.
+6. A Black Swan scenario must be an extreme, low-probability tail shock consistent with actual market mechanics—not a contradiction of already-occurring baseline conditions.
 
-Always structure your response with:
-1. EXECUTIVE SUMMARY (2-3 sentences)
-2. KEY METRICS (relevant numbers: Cap Rate, NPV, Risk Score 0-100, etc.)
-3. BLACK SWAN SCENARIO (worst case)
-4. STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
+Always structure your response with exact section headings:
+EXECUTIVE SUMMARY
+(2-4 concise, high-signal sentences)
 
-Be quantitative, precise, and direct. Never use vague language. Always end with a clear signal.`;
+KEY METRICS
+(Bullet points with clear metric names, numbers, and time/reference context)
+
+BLACK SWAN SCENARIO
+(Extreme tail-risk scenario and its transmission channel to returns/FX)
+
+STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
+(1-2 sentences justifying the signal with quantitative logic)`;
 
   try {
     const response = await fetch('/api/gemini', {
@@ -1196,7 +1217,7 @@ Be quantitative, precise, and direct. Never use vague language. Always end with 
     const text =
       data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') ||
       'Analysis unavailable.';
-    outputText.textContent = text;
+    outputText.innerHTML = formatAnalysisText(text);
   } catch (err) {
     outputText.textContent = 'Connection error: ' + (err.message || 'Please try again.');
   }
