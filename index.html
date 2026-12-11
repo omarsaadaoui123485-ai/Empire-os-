@@ -509,7 +509,7 @@ nav {
 .macro-select:focus { outline: none; border-color: #c9a84c; }
 .macro-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 1px;
   background: #1a1814;
 }
@@ -767,6 +767,43 @@ footer {
 }
 .ask-input:focus { outline: none; border-color: #c9a84c; }
 .ask-input::placeholder { color: #5a5650; font-style: italic; }
+.egp-row {
+  margin-bottom: 14px;
+}
+.egp-label {
+  display: block;
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: #5a5650;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.egp-input {
+  width: 100%;
+  max-width: 320px;
+  background: #060606;
+  border: 1px solid #1a1814;
+  color: #f0ede8;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  padding: 10px 14px;
+  transition: border-color 0.2s;
+}
+.egp-input:focus { outline: none; border-color: #c9a84c; }
+.egp-input::placeholder { color: #5a5650; }
+.egp-calc-box {
+  margin-top: 10px;
+  padding: 12px 14px;
+  background: #060606;
+  border: 1px solid #1a1814;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: #f0ede8;
+  line-height: 1.7;
+  display: none;
+}
+.egp-calc-box.visible { display: block; }
 .ask-btn {
   font-family: 'Bebas Neue', sans-serif;
   font-size: 16px;
@@ -827,6 +864,7 @@ footer {
   40% { opacity: 1; }
 }
 .opportunities-section { margin-top: 32px; }
+.opportunities-section.hidden-for-country { display: none; }
 .opp-title {
   font-family: 'Space Mono', monospace;
   font-size: 9px;
@@ -922,13 +960,13 @@ footer {
         <div class="lm-cat">Real GDP Growth</div>
         <div class="lm-name" id="imf-gdp-label">Morocco</div>
         <div class="lm-val" id="imf-gdp">—</div>
-        <div class="lm-chg" id="imf-gdp-meta" style="color:#5a5650">● IMF / WB FEED</div>
+        <div class="lm-chg" id="imf-gdp-meta" style="color:#5a5650">● WORLD BANK</div>
       </div>
       <div class="live-market">
         <div class="lm-cat">CPI Inflation</div>
         <div class="lm-name" id="imf-cpi-label">Morocco</div>
         <div class="lm-val" id="imf-cpi">—</div>
-        <div class="lm-chg" id="imf-cpi-meta" style="color:#5a5650">● IMF / WB FEED</div>
+        <div class="lm-chg" id="imf-cpi-meta" style="color:#5a5650">● WORLD BANK</div>
       </div>
       <div class="live-market">
         <div class="lm-cat">World Bank · Debt Ratio</div>
@@ -940,7 +978,7 @@ footer {
 
     <div class="macro-panel">
       <div class="macro-panel-header">
-        <div class="macro-panel-title">INSTITUTIONAL MACRO FEED · IMF · WORLD BANK · AFDB</div>
+        <div class="macro-panel-title">INSTITUTIONAL MACRO FEED · WORLD BANK</div>
         <div class="macro-controls">
           <select class="macro-select" id="countrySelect" onchange="handleCountryChange()">
             <option value="MAR" selected>Morocco (MAR)</option>
@@ -954,22 +992,16 @@ footer {
       </div>
       <div class="macro-grid">
         <div class="macro-cell">
-          <div class="macro-inst">INTERNATIONAL MONETARY FUND (IMF)</div>
+          <div class="macro-inst">WORLD BANK</div>
           <div class="macro-metric" id="card-imf-text">Real GDP Growth & CPI Inflation</div>
           <div class="macro-val" id="card-imf-val">Syncing...</div>
-          <div class="macro-meta" id="card-imf-meta">Source: IMF DataMapper / World Bank WDI</div>
+          <div class="macro-meta" id="card-imf-meta">Source: World Bank WDI</div>
         </div>
         <div class="macro-cell">
           <div class="macro-inst">WORLD BANK (WDI V2)</div>
           <div class="macro-metric" id="card-wb-text">GDP (Current US$) & Debt Ratio</div>
           <div class="macro-val" id="card-wb-val">Syncing...</div>
           <div class="macro-meta" id="card-wb-meta">Source: World Bank Indicators API</div>
-        </div>
-        <div class="macro-cell">
-          <div class="macro-inst">AFRICAN DEVELOPMENT BANK (AFDB)</div>
-          <div class="macro-metric" id="card-afdb-text">Africa Information Highway / Socio-Econ</div>
-          <div class="macro-val" id="card-afdb-val">Syncing...</div>
-          <div class="macro-meta" id="card-afdb-meta">Source: Open Data for Africa (AfDB)</div>
         </div>
       </div>
     </div>
@@ -979,6 +1011,11 @@ footer {
     <div class="ask-section">
       <div class="ask-label">// ASK THE RADAR</div>
       <textarea class="ask-input" id="askInput" placeholder="E.g. — What's the best legal structure to buy real estate in Morocco and minimize taxes? / Should I invest in gold or MAD bonds right now? / Analyze the current opportunity in Casablanca mid-range residential..."></textarea>
+      <div class="egp-row">
+        <label class="egp-label" for="egpAmountInput">Amount invoiced (EGP) — Optional</label>
+        <input class="egp-input" id="egpAmountInput" type="number" min="0" step="any" placeholder="e.g. 500000" oninput="renderEgpInvoiceCalc()">
+        <div class="egp-calc-box" id="egpCalcBox"></div>
+      </div>
       <button class="ask-btn" id="askBtn" onclick="analyzeQuestion()">
         ANALYZE →
       </button>
@@ -989,7 +1026,7 @@ footer {
       <div class="output-text" id="outputText"></div>
     </div>
 
-    <div class="opportunities-section">
+    <div class="opportunities-section" id="opportunitiesSection">
       <div class="opp-title">TOP OPPORTUNITIES — EMERGING MARKETS</div>
       <div class="opp-card">
         <div class="opp-score high">91</div>
@@ -1126,7 +1163,7 @@ footer {
     <div class="feature-card reveal"><div class="feature-num">02</div><div class="feature-icon">🔗</div><div class="feature-title">Correlation Engine</div><p class="feature-desc">Understand how macro shifts, sovereign debt, inflation, and currency regimes interact across emerging markets.</p></div>
     <div class="feature-card reveal"><div class="feature-num">03</div><div class="feature-icon">🦢</div><div class="feature-title">Black Swan Stress Tests</div><p class="feature-desc">Stress-tests tail risks and shock transmission channels before capital is committed.</p></div>
     <div class="feature-card reveal"><div class="feature-num">04</div><div class="feature-icon">⚖️</div><div class="feature-title">Legal Structure Optimizer</div><p class="feature-desc">SARL AU, Holding Company, UAE Free Zone — structural trade-offs across jurisdiction and taxation.</p></div>
-    <div class="feature-card reveal"><div class="feature-num">05</div><div class="feature-icon">🏛️</div><div class="feature-title">Multilateral Macro Feed</div><p class="feature-desc">Integrates public data feeds from IMF DataMapper, World Bank WDI, and African Development Bank open portals.</p></div>
+    <div class="feature-card reveal"><div class="feature-num">05</div><div class="feature-icon">🏛️</div><div class="feature-title">Multilateral Macro Feed</div><p class="feature-desc">Integrates public data feeds from World Bank WDI and sovereign macroeconomic indicators.</p></div>
     <div class="feature-card reveal"><div class="feature-num">06</div><div class="feature-icon">🎯</div><div class="feature-title">Strategic Signal</div><p class="feature-desc">Every analysis ends with a clear directive: BUY, HOLD, HEDGE, or AVOID. No ambiguity. No noise. Just signal.</p></div>
   </div>
 </section>
@@ -1138,24 +1175,23 @@ footer {
     <div class="demo-screen reveal">
       <div style="font-family:'Space Mono',monospace;font-size:9px;color:#5a5650;letter-spacing:2px;margin-bottom:20px;margin-top:16px;">LIVE INTELLIGENCE OUTPUT</div>
       <div class="demo-row"><span class="demo-key">EXECUTIVE SUMMARY</span></div>
-      <div style="padding:12px 0;font-size:13px;color:#f0ede8;line-height:1.6;border-bottom:1px solid #1a1814;">Combines real-time system clock, Worker market feed, IMF & World Bank macro series, and AfDB socioeconomic context.</div>
+      <div style="padding:12px 0;font-size:13px;color:#f0ede8;line-height:1.6;border-bottom:1px solid #1a1814;">Combines real-time system clock, Worker market feed, and World Bank macro series.</div>
       <div style="height:12px"></div>
       <div class="demo-row"><span class="demo-key">FX & Crypto</span><span class="demo-val gold">/api/markets</span></div>
-      <div class="demo-row"><span class="demo-key">Growth & CPI</span><span class="demo-val up">IMF + WB WDI</span></div>
+      <div class="demo-row"><span class="demo-key">Growth & CPI</span><span class="demo-val up">World Bank WDI</span></div>
       <div class="demo-row"><span class="demo-key">Debt & GDP</span><span class="demo-val">World Bank V2</span></div>
-      <div class="demo-row"><span class="demo-key">Africa Context</span><span class="demo-val up">AfDB Open Data</span></div>
       <div class="demo-row"><span class="demo-key">Clock Anchor</span><span class="demo-val dn">Dynamic Runtime</span></div>
       <div class="signal-box"><div class="signal-label">Strategic Signal</div><div class="signal-val">HEDGE</div></div>
     </div>
     <div class="demo-text reveal">
       <div class="section-tag">How It Works</div>
       <h3 style="font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,4vw,52px);letter-spacing:1px;margin-bottom:24px;line-height:1;">ASK ANYTHING.<br><span style="color:#c9a84c;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:0.75em;">Backed by institutional data.</span></h3>
-      <p style="font-size:17px;font-weight:300;line-height:1.8;color:#5a5650;margin-bottom:32px;">Empire OS dynamically detects the exact date and timestamp of each query, pulls live FX and crypto spot rates via the Worker alongside IMF, World Bank, and AfDB macro series, and anchors every analysis to the live moment.</p>
+      <p style="font-size:17px;font-weight:300;line-height:1.8;color:#5a5650;margin-bottom:32px;">Empire OS dynamically detects the exact date and timestamp of each query, pulls live FX and crypto spot rates via the Worker alongside World Bank macro series, and anchors every analysis to the live moment.</p>
       <ul class="demo-list">
         <li>Detects exact query timestamp dynamically on every request</li>
-        <li>Live USD/MAD & EUR/MAD spot rates via Worker & fallback chain</li>
+        <li>Live USD/MAD, EUR/MAD & EGP/MAD rates via Worker & fallback chain</li>
         <li>Live BTC & ETH spot prices + 24h change with multi-source fallback</li>
-        <li>Pulls IMF DataMapper + World Bank WDI + AfDB data</li>
+        <li>Pulls World Bank WDI macroeconomic indicators</li>
         <li>Outputs concise BUY / HOLD / HEDGE / AVOID signal</li>
       </ul>
     </div>
@@ -1171,7 +1207,7 @@ footer {
     <div class="market-card"><div class="market-cat">Currency</div><div class="market-name">USD / MAD</div><div class="market-val" id="card-usdmad">—</div><div class="market-chg up" id="card-usdmad-chg">● SYNCING</div></div>
     <div class="market-card"><div class="market-cat">Currency</div><div class="market-name">EUR / MAD</div><div class="market-val" id="card-eurmad">—</div><div class="market-chg up" id="card-eurmad-chg">● SYNCING</div></div>
     <div class="market-card"><div class="market-cat">Crypto</div><div class="market-name">Bitcoin</div><div class="market-val" id="card-btc">—</div><div class="market-chg up" id="card-btc-chg">● SYNCING</div></div>
-    <div class="market-card"><div class="market-cat">Real GDP Growth</div><div class="market-name" id="mcard-gdp-name">Morocco</div><div class="market-val" id="mcard-gdp-val">—</div><div class="market-chg" id="mcard-gdp-sub" style="color:#5a5650">● IMF / WB</div></div>
+    <div class="market-card"><div class="market-cat">Real GDP Growth</div><div class="market-name" id="mcard-gdp-name">Morocco</div><div class="market-val" id="mcard-gdp-val">—</div><div class="market-chg" id="mcard-gdp-sub" style="color:#5a5650">● WORLD BANK</div></div>
     <div class="market-card"><div class="market-cat">World Bank · Debt Ratio</div><div class="market-name" id="mcard-debt-name">Morocco</div><div class="market-val" id="mcard-debt-val">—</div><div class="market-chg" id="mcard-debt-sub" style="color:#5a5650">● WORLD BANK</div></div>
     <div class="market-card"><div class="market-cat">Crypto</div><div class="market-name">Ethereum</div><div class="market-val" id="card-eth">—</div><div class="market-chg up" id="card-eth-chg">● SYNCING</div></div>
   </div>
@@ -1206,7 +1242,6 @@ footer {
 </footer>
 
 <script>
-// DYNAMIC REAL-TIME CLOCK HELPER
 let serverTimeOffsetMs = 0;
 
 function getLiveDateContext() {
@@ -1235,7 +1270,6 @@ function getLiveDateContext() {
 document.getElementById('footerCopy').textContent =
   `© ${getLiveDateContext().year} Omar Saadaoui · Empire OS · All rights reserved`;
 
-// CURSOR
 const cursor = document.getElementById('cursor');
 const ring = document.getElementById('cursorRing');
 let mx = 0, my = 0, rx = 0, ry = 0;
@@ -1257,7 +1291,6 @@ document.querySelectorAll('a, button').forEach(el => {
   el.addEventListener('mouseleave', () => { cursor.style.transform = 'scale(1)'; ring.style.transform = 'scale(1)'; ring.style.borderColor = 'rgba(201,168,76,0.4)'; });
 });
 
-// SCROLL REVEAL
 const observer = new IntersectionObserver((entries) => {
   entries.forEach((entry, i) => {
     if (entry.isIntersecting) setTimeout(() => entry.target.classList.add('visible'), i * 100);
@@ -1265,10 +1298,10 @@ const observer = new IntersectionObserver((entries) => {
 }, { threshold: 0.1 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 
-// RADAR
 function openRadar() {
   document.getElementById('radarOverlay').classList.add('active');
   document.body.style.overflow = 'hidden';
+  syncOpportunitiesVisibility();
 }
 function closeRadar() {
   document.getElementById('radarOverlay').classList.remove('active');
@@ -1291,6 +1324,8 @@ const marketState = {
   country: 'MAR',
   usdMad: 'N/A',
   eurMad: 'N/A',
+  egpMad: 'N/A',
+  egpMadNum: null,
   fxSource: 'Open ER-API',
   fxDate: 'live',
   btcUsd: 'N/A',
@@ -1301,16 +1336,15 @@ const marketState = {
   ethSource: 'Worker Feed',
   gdpGrowth: 'N/A',
   gdpGrowthYear: '',
-  gdpGrowthSource: 'IMF DataMapper',
+  gdpGrowthSource: 'World Bank WDI',
   cpiInflation: 'N/A',
   cpiInflationYear: '',
-  cpiInflationSource: 'IMF DataMapper',
+  cpiInflationSource: 'World Bank WDI',
   debtRatio: 'N/A',
   debtRatioYear: '',
   debtRatioLabel: 'Debt / GDP',
   wbGdp: 'N/A',
-  wbGdpYear: '',
-  afdbSummary: 'AfDB / Open Data for Africa catalog'
+  wbGdpYear: ''
 };
 
 let latestWorkerBundle = null;
@@ -1403,6 +1437,58 @@ function formatUsdAmount(n) {
   return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+function formatMadNumber(num) {
+  return Number(num).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' MAD';
+}
+
+function computeEgpInvoiceBreakdown(amountEgpRaw) {
+  const amountEgp = Number(amountEgpRaw);
+  if (!amountEgpRaw || Number.isNaN(amountEgp) || amountEgp <= 0) return null;
+  const rate = marketState.egpMadNum;
+  if (!rate || Number.isNaN(rate) || rate <= 0) {
+    return {
+      amountEgp,
+      rateUnavailable: true,
+      madValue: null,
+      drops: []
+    };
+  }
+  const madValue = amountEgp * rate;
+  const drops = [5, 10, 25].map(pct => ({
+    pct,
+    lossMad: madValue * (pct / 100)
+  }));
+  return {
+    amountEgp,
+    rateUnavailable: false,
+    rate,
+    madValue,
+    drops
+  };
+}
+
+function renderEgpInvoiceCalc() {
+  const raw = document.getElementById('egpAmountInput').value.trim();
+  const box = document.getElementById('egpCalcBox');
+  const calc = computeEgpInvoiceBreakdown(raw);
+  if (!calc) {
+    box.classList.remove('visible');
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.add('visible');
+  if (calc.rateUnavailable) {
+    box.innerHTML = `Invoice: ${calc.amountEgp.toLocaleString('en-US')} EGP · EGP/MAD rate is unavailable.`;
+    return;
+  }
+  const lossesLine = calc.drops
+    .map(d => `-${d.pct}% EGP drop: -${formatMadNumber(d.lossMad)}`)
+    .join(' · ');
+  box.innerHTML =
+    `EGP/MAD Rate: ${calc.rate.toFixed(4)} (${marketState.fxSource}) · Invoice Value: <strong>${formatMadNumber(calc.madValue)}</strong><br>` +
+    `Estimated MAD Loss if EGP falls: ${lossesLine}`;
+}
+
 function applyCryptoUi(btcPrice, btcChg, ethPrice, ethChg, sourceLabel) {
   const btcFmt = formatUsdAmount(btcPrice);
   const ethFmt = formatUsdAmount(ethPrice);
@@ -1428,15 +1514,21 @@ function applyCryptoUi(btcPrice, btcChg, ethPrice, ethChg, sourceLabel) {
   setChgStyle(['tick-eth-chg', 'tick-eth-chg-2'], ethChg);
 }
 
-function applyFxUi(usdMad, eurMad, sourceLabel, updatedAt) {
+function applyFxUi(usdMad, eurMad, sourceLabel, updatedAt, egpMad = 'N/A') {
   const usdStr = (usdMad && usdMad !== 'N/A' && !Number.isNaN(Number(usdMad))) ? Number(usdMad).toFixed(2) : 'N/A';
   const eurStr = (eurMad && eurMad !== 'N/A' && !Number.isNaN(Number(eurMad))) ? Number(eurMad).toFixed(2) : 'N/A';
+  const egpNum = (egpMad && egpMad !== 'N/A' && !Number.isNaN(Number(egpMad)) && Number(egpMad) > 0)
+    ? Number(egpMad)
+    : null;
+  const egpStr = egpNum ? egpNum.toFixed(4) : 'N/A';
   const dateShort = updatedAt
     ? String(updatedAt).replace(/\s+00:00:00.*$/, '').replace(/^[A-Za-z]+,\s*/, '')
     : getLiveDateContext().isoDate;
 
   marketState.usdMad = usdStr;
   marketState.eurMad = eurStr;
+  marketState.egpMad = egpStr;
+  marketState.egpMadNum = egpNum;
   marketState.fxSource = sourceLabel || 'Live FX';
   marketState.fxDate = dateShort;
 
@@ -1446,6 +1538,8 @@ function applyFxUi(usdMad, eurMad, sourceLabel, updatedAt) {
   setTextAll(['eurmad-chg', 'card-eurmad-chg'], `● ${marketState.fxSource} · ${dateShort}`);
   setTextAll(['tick-usdmad-chg', 'tick-usdmad-chg-2'], `● ${marketState.fxSource}`);
   setTextAll(['tick-eurmad-chg', 'tick-eurmad-chg-2'], `● ${marketState.fxSource}`);
+
+  renderEgpInvoiceCalc();
 }
 
 async function syncSpotMarkets(countryCode = marketState.country) {
@@ -1459,7 +1553,13 @@ async function syncSpotMarkets(countryCode = marketState.country) {
       if (!Number.isNaN(srvMs)) serverTimeOffsetMs = srvMs - Date.now();
     }
     if (workerBundle.fx) {
-      applyFxUi(workerBundle.fx.usdMad, workerBundle.fx.eurMad, workerBundle.fx.source, workerBundle.fx.updatedAt);
+      applyFxUi(
+        workerBundle.fx.usdMad,
+        workerBundle.fx.eurMad,
+        workerBundle.fx.source,
+        workerBundle.fx.updatedAt,
+        workerBundle.fx.egpMad
+      );
     }
     if (workerBundle.crypto) {
       applyCryptoUi(
@@ -1478,7 +1578,10 @@ async function syncSpotMarkets(countryCode = marketState.country) {
   if (er && er.result === 'success' && er.rates?.MAD && er.rates?.EUR) {
     const mad = Number(er.rates.MAD);
     const eur = mad / Number(er.rates.EUR);
-    applyFxUi(mad, eur, 'Open ER-API', er.time_last_update_utc);
+    const egp = Number(er.rates.EGP) > 0 ? (mad / Number(er.rates.EGP)).toFixed(4) : 'N/A';
+    applyFxUi(mad, eur, 'Open ER-API', er.time_last_update_utc, egp);
+  } else {
+    applyFxUi(marketState.usdMad, marketState.eurMad, marketState.fxSource, marketState.fxDate, 'N/A');
   }
 
   const cc = await fetchJsonWithTimeout('https://api.coincap.io/v2/assets?ids=bitcoin,ethereum', 4500);
@@ -1492,6 +1595,30 @@ async function syncSpotMarkets(countryCode = marketState.country) {
   return null;
 }
 
+function detectQuestionTargetCountry(questionText) {
+  const q = String(questionText || '').toLowerCase();
+  if (/\begypt\b|\begp\b|\bcairo\b|\begx\b/.test(q)) return 'EGY';
+  if (/\btunisia\b|\btnd\b|\btunis\b|\bdjerba\b/.test(q)) return 'TUN';
+  if (/\bnigeria\b|\bngn\b|\blagos\b|\babuja\b/.test(q)) return 'NGA';
+  if (/\bkenya\b|\bkes\b|\bnairobi\b/.test(q)) return 'KEN';
+  if (/\bsouth africa\b|\bzar\b|\bjohannesburg\b|\bcape town\b/.test(q)) return 'ZAF';
+  if (/\bmorocco\b|\bmad\b|\bcasablanca\b|\brabat\b/.test(q)) return 'MAR';
+  return null;
+}
+
+function syncOpportunitiesVisibility(questionText = '') {
+  const section = document.getElementById('opportunitiesSection');
+  if (!section) return;
+  const selectedCountry = marketState.country || 'MAR';
+  const askedCountry = detectQuestionTargetCountry(questionText);
+  const activeCountry = askedCountry || selectedCountry;
+  if (activeCountry !== 'MAR') {
+    section.classList.add('hidden-for-country');
+  } else {
+    section.classList.remove('hidden-for-country');
+  }
+}
+
 async function syncInstitutionalMacro(countryCode) {
   const code = countryCode || 'MAR';
   marketState.country = code;
@@ -1500,7 +1627,6 @@ async function syncInstitutionalMacro(countryCode) {
   setTextAll(['imf-gdp-label', 'imf-cpi-label', 'wb-debt-label', 'mcard-gdp-name', 'mcard-debt-name'], cname);
   document.getElementById('card-imf-val').textContent = 'Syncing...';
   document.getElementById('card-wb-val').textContent = 'Syncing...';
-  document.getElementById('card-afdb-val').textContent = 'Syncing...';
 
   let bundle = latestWorkerBundle && latestWorkerBundle.country === code ? latestWorkerBundle : null;
   if (!bundle) {
@@ -1583,18 +1709,7 @@ async function syncInstitutionalMacro(countryCode) {
     `Debt ${marketState.debtRatio} (${marketState.debtRatioYear || '—'}) · GDP ${marketState.wbGdp} (${marketState.wbGdpYear || '—'})`;
   document.getElementById('card-wb-meta').textContent = `${cname} · ${marketState.debtRatioLabel} · World Bank WDI v2`;
 
-  const afdbJson = await fetchJsonWithTimeout(`https://dataportal.opendataforafrica.org/api/1.0/search?query=${encodeURIComponent(cname + ' GDP')}&limit=1`);
-  const firstHit = Array.isArray(afdbJson?.datasources) ? afdbJson.datasources[0] : (Array.isArray(afdbJson?.results) ? afdbJson.results[0] : null);
-  if (firstHit && (firstHit.name || firstHit.title)) {
-    const dsTitle = String(firstHit.name || firstHit.title).slice(0, 44);
-    marketState.afdbSummary = `${dsTitle} (Open Data for Africa / AfDB)`;
-    document.getElementById('card-afdb-val').textContent = 'Dataset Indexed';
-    document.getElementById('card-afdb-meta').textContent = `${cname} · ${dsTitle}`;
-  } else {
-    marketState.afdbSummary = `AfDB Africa Information Highway catalog (${cname})`;
-    document.getElementById('card-afdb-val').textContent = 'AIH Ready';
-    document.getElementById('card-afdb-meta').textContent = `${cname} · Source: Open Data for Africa (AfDB)`;
-  }
+  syncOpportunitiesVisibility(document.getElementById('askInput')?.value || '');
 
   const updatedClock = getLiveDateContext();
   const statusEl = document.getElementById('radarStatus');
@@ -1632,7 +1747,6 @@ function formatAnalysisText(rawText) {
     .replace(/\n/g, '<br>');
 }
 
-// AI ANALYSIS — refreshes live clock & feeds at the exact moment of user query
 async function analyzeQuestion() {
   const input = document.getElementById('askInput').value.trim();
   if (!input) return;
@@ -1648,9 +1762,40 @@ async function analyzeQuestion() {
   const bundle = await syncSpotMarkets(marketState.country);
   if (bundle) latestWorkerBundle = bundle;
   await syncInstitutionalMacro(marketState.country);
+  syncOpportunitiesVisibility(input);
 
   const queryClock = getLiveDateContext();
   const cname = COUNTRY_NAMES[marketState.country] || marketState.country;
+  const egpRaw = document.getElementById('egpAmountInput').value.trim();
+  const egpCalc = computeEgpInvoiceBreakdown(egpRaw);
+
+  const isEgyptCurrencyQuestion = /\begypt\b|\begp\b|\bcairo\b/.test(input.toLowerCase()) ||
+    /\bcurrency\b|\bfx\b|\bexchange rate\b|\binvoic\w*\b|\bexport\w*\b|\bdevaluat\w*\b|\bpaid in\b/.test(input.toLowerCase()) && marketState.country === 'EGY';
+
+  const egpRateText = marketState.egpMadNum
+    ? `${marketState.egpMadNum.toFixed(4)} MAD per 1 EGP (Source: ${marketState.fxSource}, update: ${marketState.fxDate})`
+    : 'EGP/MAD rate is unavailable';
+
+  let egpCalcPromptBlock = '';
+  if (egpCalc) {
+    if (egpCalc.rateUnavailable) {
+      egpCalcPromptBlock = `\n- Invoice Amount Entered: ${egpCalc.amountEgp.toLocaleString('en-US')} EGP. EGP/MAD rate is unavailable, so MAD conversion and loss amounts cannot be calculated.`;
+    } else {
+      const dropStr = egpCalc.drops
+        .map(d => `${d.pct}% EGP drop = -${formatMadNumber(d.lossMad)}`)
+        .join('; ');
+      egpCalcPromptBlock = `\n- Invoice Amount Entered: ${egpCalc.amountEgp.toLocaleString('en-US')} EGP | Current MAD Value: ${formatMadNumber(egpCalc.madValue)} | Calculated MAD Losses (in code): ${dropStr}.`;
+    }
+  }
+
+  const egyptCurrencyRules = isEgyptCurrencyQuestion
+    ? `\nEGYPT CURRENCY SPECIFIC INSTRUCTIONS:
+- Explicitly report the EGP/MAD rate (${egpRateText}); if unavailable, state that the rate is unavailable and never guess or invent rates.
+- If an EGP invoice amount is provided, show its MAD value and the exact MAD losses for a 5%, 10%, and 25% EGP fall as calculated in code above.
+- Egypt operates a flexible exchange rate regime; do NOT mention defense bands or central bank defense bands.
+- In your analysis, present a 90-day base case BEFORE the tail risk / Black Swan scenario, and clearly explain the rationale and assumptions behind any range given.
+- Warn clearly that EGP forward contracts may be expensive or unavailable, and provide practical alternatives (such as invoicing in USD/EUR, shorter payment terms, price escalation/indexation clauses, or local EGP reinvestment/sourcing).`
+    : '';
 
   const statusEl = document.getElementById('radarStatus');
   if (statusEl) {
@@ -1668,16 +1813,16 @@ You MUST anchor your analysis to this exact date and timestamp (${queryClock.iso
 Live & Institutional Data Synced at Query Time (${cname} focus):
 - USD/MAD: ${marketState.usdMad} (Source: ${marketState.fxSource}, update: ${marketState.fxDate})
 - EUR/MAD: ${marketState.eurMad} (Source: ${marketState.fxSource}, update: ${marketState.fxDate})
+- EGP/MAD: ${egpRateText}
 - Bitcoin (BTC): ${marketState.btcUsd} (24h: ${marketState.btcChg}, Source: ${marketState.btcSource}, queried at ${queryClock.isoTimestamp})
 - Ethereum (ETH): ${marketState.ethUsd} (24h: ${marketState.ethChg}, Source: ${marketState.ethSource}, queried at ${queryClock.isoTimestamp})
 - Real GDP Growth (${cname}): ${marketState.gdpGrowth} (Observation Year: ${marketState.gdpGrowthYear || 'latest available'}, Source: ${marketState.gdpGrowthSource})
 - CPI Inflation (${cname}): ${marketState.cpiInflation} (Observation Year: ${marketState.cpiInflationYear || 'latest available'}, Source: ${marketState.cpiInflationSource})
 - Debt Metric - ${marketState.debtRatioLabel} (${cname}): ${marketState.debtRatio} (Observation Year: ${marketState.debtRatioYear || 'latest available'}, Source: World Bank WDI)
-- Nominal GDP Current USD (${cname}): ${marketState.wbGdp} (Observation Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)
-- African Development Bank (AfDB) Context: ${marketState.afdbSummary}
+- Nominal GDP Current USD (${cname}): ${marketState.wbGdp} (Observation Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)${egpCalcPromptBlock}${egyptCurrencyRules}
 
 Strict rules for accuracy and credibility:
-1. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt ratios unless it is a genuine negative value or spread. Use bullet points starting with "• " instead of "-" or "*".
+1. Never invent exchange rates or figures. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt ratios unless it is a genuine negative value or loss/spread. Use bullet points starting with "• " instead of "-" or "*".
 2. Always include the source name and observation year/date next to macro and market figures when cited. Clearly separate the observation year from today's query date (${queryClock.isoDate}).
 3. Keep metrics strictly relevant to the asset, currency, and market asked about. Do not insert unrelated country benchmarks unless the user asks for a cross-market comparison.
 4. Ensure strict mathematical and logical consistency across nominal yield, inflation, real yield, currency depreciation risk, and the final strategic signal.
@@ -1693,7 +1838,7 @@ KEY METRICS
 (Bullet points using "• " with metric name, value, year/date, and source)
 
 BLACK SWAN SCENARIO
-(Extreme tail-risk scenario and transmission channel to returns/FX)
+(90-day base case with range explanation first if applicable, followed by extreme tail-risk scenario and transmission channel to returns/FX)
 
 STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
 (1-2 concise sentences)`;
