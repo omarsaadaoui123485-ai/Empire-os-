@@ -865,6 +865,7 @@ footer {
 }
 .opportunities-section { margin-top: 32px; }
 .opportunities-section.hidden-for-country { display: none; }
+.legal-optimizer-section.hidden-for-currency { display: none; }
 .opp-title {
   font-family: 'Space Mono', monospace;
   font-size: 9px;
@@ -1082,7 +1083,7 @@ footer {
       </div>
     </div>
 
-    <div style="margin-top:40px;padding:20px;background:#0e0c0a;border:1px solid #1a1814;">
+    <div class="legal-optimizer-section" id="legalOptimizerSection" style="margin-top:40px;padding:20px;background:#0e0c0a;border:1px solid #1a1814;">
       <div style="font-family:'Space Mono',monospace;font-size:9px;color:#5a5650;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">LEGAL STRUCTURE OPTIMIZER</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#1a1814;">
         <div style="background:#060606;padding:16px;">
@@ -1301,7 +1302,9 @@ document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 function openRadar() {
   document.getElementById('radarOverlay').classList.add('active');
   document.body.style.overflow = 'hidden';
-  syncOpportunitiesVisibility();
+  const currentQ = document.getElementById('askInput')?.value || '';
+  syncOpportunitiesVisibility(currentQ);
+  syncLegalOptimizerVisibility(currentQ);
 }
 function closeRadar() {
   document.getElementById('radarOverlay').classList.remove('active');
@@ -1606,6 +1609,14 @@ function detectQuestionTargetCountry(questionText) {
   return null;
 }
 
+function isCurrencyQuestion(questionText) {
+  const q = String(questionText || '').toLowerCase();
+  if (!q) return false;
+  const mentionsLegalOrCompany = /\blegal structure\b|\bsarl\b|\bllc\b|\bholding\b|\bfree zone\b|\bdifc\b|\bcompany\b|\bincorporat\w*\b|\bentity\b|\btax structure\b/.test(q);
+  const mentionsCurrency = /\bcurrency\b|\bfx\b|\bforex\b|\bexchange rate\b|\bdevaluat\w*\b|\bdepreciat\w*\b|\bforward contract\b|\bhedge\b|\begp\b|\bmad\b|\btnd\b|\bngn\b|\bkes\b|\bzar\b|\bdirham\b|\begyptian pound\b|\binvoicing in\b|\bpaid in\b/.test(q);
+  return mentionsCurrency && !mentionsLegalOrCompany;
+}
+
 function syncOpportunitiesVisibility(questionText = '') {
   const section = document.getElementById('opportunitiesSection');
   if (!section) return;
@@ -1616,6 +1627,16 @@ function syncOpportunitiesVisibility(questionText = '') {
     section.classList.add('hidden-for-country');
   } else {
     section.classList.remove('hidden-for-country');
+  }
+}
+
+function syncLegalOptimizerVisibility(questionText = '') {
+  const section = document.getElementById('legalOptimizerSection');
+  if (!section) return;
+  if (isCurrencyQuestion(questionText)) {
+    section.classList.add('hidden-for-currency');
+  } else {
+    section.classList.remove('hidden-for-currency');
   }
 }
 
@@ -1709,7 +1730,9 @@ async function syncInstitutionalMacro(countryCode) {
     `Debt ${marketState.debtRatio} (${marketState.debtRatioYear || '—'}) · GDP ${marketState.wbGdp} (${marketState.wbGdpYear || '—'})`;
   document.getElementById('card-wb-meta').textContent = `${cname} · ${marketState.debtRatioLabel} · World Bank WDI v2`;
 
-  syncOpportunitiesVisibility(document.getElementById('askInput')?.value || '');
+  const currentQ = document.getElementById('askInput')?.value || '';
+  syncOpportunitiesVisibility(currentQ);
+  syncLegalOptimizerVisibility(currentQ);
 
   const updatedClock = getLiveDateContext();
   const statusEl = document.getElementById('radarStatus');
@@ -1758,11 +1781,15 @@ async function analyzeQuestion() {
   output.classList.add('visible');
   outputText.innerHTML = '<div class="output-loading">EMPIRE OS SOVEREIGN RISK ENGINE <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div></div>';
 
+  syncOpportunitiesVisibility(input);
+  syncLegalOptimizerVisibility(input);
+
   latestWorkerBundle = null;
   const bundle = await syncSpotMarkets(marketState.country);
   if (bundle) latestWorkerBundle = bundle;
   await syncInstitutionalMacro(marketState.country);
   syncOpportunitiesVisibility(input);
+  syncLegalOptimizerVisibility(input);
 
   const queryClock = getLiveDateContext();
   const cname = COUNTRY_NAMES[marketState.country] || marketState.country;
@@ -1791,10 +1818,11 @@ async function analyzeQuestion() {
   const egyptCurrencyRules = isEgyptCurrencyQuestion
     ? `\nEGYPT CURRENCY SPECIFIC INSTRUCTIONS:
 - Explicitly report the EGP/MAD rate (${egpRateText}); if unavailable, state that the rate is unavailable and never guess or invent rates.
-- If an EGP invoice amount is provided, show its MAD value and the exact MAD losses for a 5%, 10%, and 25% EGP fall as calculated in code above.
+- If an EGP invoice amount is provided, show its MAD value and the exact MAD losses for the 5%, 10%, and 25% EGP fall scenarios calculated in code above.
 - Egypt operates a flexible exchange rate regime; do NOT mention defense bands or central bank defense bands, and do NOT mention "volatility bands".
 - Do NOT give a forecast range unless it is calculated from historical rate data passed to you. Without historical rate data passed to you, explicitly state that no reliable 90-day forecast is available.
-- Present the 90-day base case (stating clearly that no reliable 90-day rate forecast is available without historical rate data passed in) BEFORE the tail risk / Black Swan scenario.
+- Present the 90-day base case (stating clearly that no reliable 90-day rate forecast is available without historical rate data passed in) BEFORE the tail-risk / Black Swan section.
+- In the tail-risk / BLACK SWAN SCENARIO section, describe ONLY what could trigger a sharp fall in the Egyptian pound (such as sudden foreign portfolio outflows, regional shipping/Suez Canal revenue disruptions, external financing gaps, or global liquidity tightening). Never invent a percentage, exchange rate, or loss amount; for numbers, refer ONLY to the 5%, 10%, and 25% scenarios computed by the code.
 - Warn clearly that a forward contract may be expensive or unavailable, and provide practical alternatives.
 - Under STRATEGIC SIGNAL, first state what to do about the current invoice (ask for partial early payment, and ask the bank about a hedge and its cost), then state what to change on future invoices.`
     : '';
@@ -1824,12 +1852,12 @@ Live & Institutional Data Synced at Query Time (${cname} focus):
 - Nominal GDP Current USD (${cname}): ${marketState.wbGdp} (Observation Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)${egpCalcPromptBlock}${egyptCurrencyRules}
 
 Strict rules for accuracy and credibility:
-1. Never invent exchange rates or figures. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt ratios unless it is a genuine negative value or loss/spread. Use bullet points starting with "• " instead of "-" or "*".
+1. Never invent exchange rates, percentages, or loss figures. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt ratios unless it is a genuine negative value or loss/spread. Use bullet points starting with "• " instead of "-" or "*".
 2. Always include the source name and observation year/date next to macro and market figures when cited. Clearly separate the observation year from today's query date (${queryClock.isoDate}).
 3. Keep metrics strictly relevant to the asset, currency, and market asked about. Do not insert unrelated country benchmarks unless the user asks for a cross-market comparison.
 4. Ensure strict mathematical and logical consistency across nominal yield, inflation, real yield, currency depreciation risk, and the final strategic signal.
 5. Distinguish clearly between local-currency exposure and hard-currency (USD/EUR) exposure.
-6. Never provide a forecast range unless it is calculated from historical rate data passed to you. Without such historical rate data, state that no reliable 90-day forecast is available. Never mention "volatility bands". A Black Swan scenario must be an extreme, low-probability tail shock consistent with actual market mechanics as of ${queryClock.isoDate}—not a contradiction of already-occurring baseline conditions.
+6. Never provide a forecast range unless it is calculated from historical rate data passed to you. Without such historical rate data, state that no reliable 90-day forecast is available. Never mention "volatility bands". In the tail-risk section, describe only what could trigger a sharp fall; never invent a percentage, rate, or loss, and refer only to the 5%, 10%, and 25% scenarios computed by the code when applicable.
 7. Under STRATEGIC SIGNAL, first state what to do about the current invoice (request partial early payment, and check with the bank on hedge availability and cost), then state what to change on future invoices. Keep it concise and distinct from EXECUTIVE SUMMARY.
 
 Always structure your response with exact section headings:
@@ -1840,7 +1868,7 @@ KEY METRICS
 (Bullet points using "• " with metric name, value, year/date, and source)
 
 BLACK SWAN SCENARIO
-(State the 90-day base case first—noting that no reliable 90-day forecast is available without historical rate data passed in—followed by the extreme tail-risk scenario and transmission channel to returns/FX)
+(State the 90-day base case first—noting that no reliable 90-day forecast is available without historical rate data passed in—followed by the tail-risk triggers for a sharp currency fall, referring only to the code-computed 5%, 10%, and 25% scenarios without inventing any percentages, rates, or losses)
 
 STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
 (First address the current invoice—partial early payment and asking the bank about a hedge and its cost—then address what to change on future invoices)`;
