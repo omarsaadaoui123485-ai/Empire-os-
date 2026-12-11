@@ -1792,9 +1792,11 @@ async function analyzeQuestion() {
     ? `\nEGYPT CURRENCY SPECIFIC INSTRUCTIONS:
 - Explicitly report the EGP/MAD rate (${egpRateText}); if unavailable, state that the rate is unavailable and never guess or invent rates.
 - If an EGP invoice amount is provided, show its MAD value and the exact MAD losses for a 5%, 10%, and 25% EGP fall as calculated in code above.
-- Egypt operates a flexible exchange rate regime; do NOT mention defense bands or central bank defense bands.
-- In your analysis, present a 90-day base case BEFORE the tail risk / Black Swan scenario, and clearly explain the rationale and assumptions behind any range given.
-- Warn clearly that EGP forward contracts may be expensive or unavailable, and provide practical alternatives (such as invoicing in USD/EUR, shorter payment terms, price escalation/indexation clauses, or local EGP reinvestment/sourcing).`
+- Egypt operates a flexible exchange rate regime; do NOT mention defense bands or central bank defense bands, and do NOT mention "volatility bands".
+- Do NOT give a forecast range unless it is calculated from historical rate data passed to you. Without historical rate data passed to you, explicitly state that no reliable 90-day forecast is available.
+- Present the 90-day base case (stating clearly that no reliable 90-day rate forecast is available without historical rate data passed in) BEFORE the tail risk / Black Swan scenario.
+- Warn clearly that a forward contract may be expensive or unavailable, and provide practical alternatives.
+- Under STRATEGIC SIGNAL, first state what to do about the current invoice (ask for partial early payment, and ask the bank about a hedge and its cost), then state what to change on future invoices.`
     : '';
 
   const statusEl = document.getElementById('radarStatus');
@@ -1827,8 +1829,8 @@ Strict rules for accuracy and credibility:
 3. Keep metrics strictly relevant to the asset, currency, and market asked about. Do not insert unrelated country benchmarks unless the user asks for a cross-market comparison.
 4. Ensure strict mathematical and logical consistency across nominal yield, inflation, real yield, currency depreciation risk, and the final strategic signal.
 5. Distinguish clearly between local-currency exposure and hard-currency (USD/EUR) exposure.
-6. A Black Swan scenario must be an extreme, low-probability tail shock consistent with actual market mechanics as of ${queryClock.isoDate}—not a contradiction of already-occurring baseline conditions.
-7. Keep STRATEGIC SIGNAL concise and distinct from EXECUTIVE SUMMARY (state the directive BUY / HOLD / HEDGE / AVOID and its core risk-return rationale in 1-2 sentences without repeating the summary verbatim).
+6. Never provide a forecast range unless it is calculated from historical rate data passed to you. Without such historical rate data, state that no reliable 90-day forecast is available. Never mention "volatility bands". A Black Swan scenario must be an extreme, low-probability tail shock consistent with actual market mechanics as of ${queryClock.isoDate}—not a contradiction of already-occurring baseline conditions.
+7. Under STRATEGIC SIGNAL, first state what to do about the current invoice (request partial early payment, and check with the bank on hedge availability and cost), then state what to change on future invoices. Keep it concise and distinct from EXECUTIVE SUMMARY.
 
 Always structure your response with exact section headings:
 EXECUTIVE SUMMARY
@@ -1838,10 +1840,10 @@ KEY METRICS
 (Bullet points using "• " with metric name, value, year/date, and source)
 
 BLACK SWAN SCENARIO
-(90-day base case with range explanation first if applicable, followed by extreme tail-risk scenario and transmission channel to returns/FX)
+(State the 90-day base case first—noting that no reliable 90-day forecast is available without historical rate data passed in—followed by the extreme tail-risk scenario and transmission channel to returns/FX)
 
 STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
-(1-2 concise sentences)`;
+(First address the current invoice—partial early payment and asking the bank about a hedge and its cost—then address what to change on future invoices)`;
 
   try {
     const response = await fetch('/api/gemini', {
