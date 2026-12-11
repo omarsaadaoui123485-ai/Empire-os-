@@ -2,7 +2,6 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // CORS preflight support
     if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
@@ -14,14 +13,12 @@ export default {
       });
     }
 
-    // Unified live market & macro endpoint
     if (url.pathname === "/api/markets") {
       const country = (url.searchParams.get("country") || "MAR").toUpperCase();
       const payload = await handleMarkets(country);
       return jsonResponse(payload, 200);
     }
 
-    // Existing Gemini endpoint
     if (url.pathname === "/api/gemini") {
       if (request.method !== "POST") {
         return jsonResponse({ error: "Method not allowed" }, 405);
@@ -33,8 +30,7 @@ export default {
 
       try {
         const body = await request.json();
-       const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite"; 
-        
+        const model = (env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
         const upstream = await fetch(geminiUrl, {
@@ -43,14 +39,19 @@ export default {
           body: JSON.stringify(body)
         });
 
-        const data = await upstream.json();
+        const rawText = await upstream.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch (_) {
+          return jsonResponse({ error: rawText || "Invalid upstream response" }, upstream.status || 502);
+        }
         return jsonResponse(data, upstream.status);
       } catch (err) {
         return jsonResponse({ error: err.message || "Gemini proxy error" }, 502);
       }
     }
 
-    // Fallback to static assets if bound
     if (env.ASSETS) {
       return env.ASSETS.fetch(request);
     }
@@ -92,10 +93,13 @@ async function fetchFx() {
   if (er && er.result === "success" && er.rates) {
     const mad = Number(er.rates.MAD);
     const eurRate = Number(er.rates.EUR);
+    const egpRate = Number(er.rates.EGP);
+    const egpMad = (mad > 0 && egpRate > 0) ? (mad / egpRate).toFixed(4) : "N/A";
     if (mad > 0 && eurRate > 0) {
       return {
         usdMad: mad.toFixed(2),
         eurMad: (mad / eurRate).toFixed(2),
+        egpMad,
         source: "Open ER-API",
         updatedAt: er.time_last_update_utc || new Date().toISOString()
       };
@@ -106,10 +110,13 @@ async function fetchFx() {
   if (v4 && v4.rates) {
     const mad = Number(v4.rates.MAD);
     const eurRate = Number(v4.rates.EUR);
+    const egpRate = Number(v4.rates.EGP);
+    const egpMad = (mad > 0 && egpRate > 0) ? (mad / egpRate).toFixed(4) : "N/A";
     if (mad > 0 && eurRate > 0) {
       return {
         usdMad: mad.toFixed(2),
         eurMad: (mad / eurRate).toFixed(2),
+        egpMad,
         source: "ExchangeRate-API",
         updatedAt: v4.date || new Date().toISOString()
       };
@@ -119,13 +126,13 @@ async function fetchFx() {
   return {
     usdMad: "N/A",
     eurMad: "N/A",
+    egpMad: "N/A",
     source: "Unavailable",
     updatedAt: new Date().toISOString()
   };
 }
 
 async function fetchCrypto() {
-  // 1. CoinCap API
   const cc = await fetchJson("https://api.coincap.io/v2/assets?ids=bitcoin,ethereum");
   if (cc && Array.isArray(cc.data) && cc.data.length > 0) {
     const btc = cc.data.find(a => a.id === "bitcoin");
@@ -141,7 +148,6 @@ async function fetchCrypto() {
     }
   }
 
-  // 2. CoinPaprika API
   const [cpBtc, cpEth] = await Promise.all([
     fetchJson("https://api.coinpaprika.com/v1/tickers/btc-bitcoin"),
     fetchJson("https://api.coinpaprika.com/v1/tickers/eth-ethereum")
@@ -158,7 +164,6 @@ async function fetchCrypto() {
     };
   }
 
-  // 3. Binance 24hr API
   const bn = await fetchJson('https://api.binance.com/api/v3/ticker/24hr?symbols=%5B%22BTCUSDT%22,%22ETHUSDT%22%5D');
   if (Array.isArray(bn) && bn.length > 0) {
     const btc = bn.find(x => x.symbol === "BTCUSDT");
