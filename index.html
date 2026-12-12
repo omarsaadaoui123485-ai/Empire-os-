@@ -1598,15 +1598,35 @@ async function syncSpotMarkets(countryCode = marketState.country) {
   return null;
 }
 
-function detectQuestionTargetCountry(questionText) {
+function detectDestinationCountry(questionText) {
   const q = String(questionText || '').toLowerCase();
-  if (/\begypt\b|\begp\b|\bcairo\b|\begx\b/.test(q)) return 'EGY';
-  if (/\btunisia\b|\btnd\b|\btunis\b|\bdjerba\b/.test(q)) return 'TUN';
-  if (/\bnigeria\b|\bngn\b|\blagos\b|\babuja\b/.test(q)) return 'NGA';
-  if (/\bkenya\b|\bkes\b|\bnairobi\b/.test(q)) return 'KEN';
-  if (/\bsouth africa\b|\bzar\b|\bjohannesburg\b|\bcape town\b/.test(q)) return 'ZAF';
-  if (/\bmorocco\b|\bmad\b|\bcasablanca\b|\brabat\b/.test(q)) return 'MAR';
+  if (!q) return null;
+
+  const destinationPatterns = [
+    { code: 'EGY', re: /\b(?:to|into|in|selling to|exporting to|investing in|entering)\s+egypt\b|\begyptian\b|\begp\b|\bcairo\b|\begx\b/ },
+    { code: 'TUN', re: /\b(?:to|into|in|selling to|exporting to|investing in|entering)\s+tunisia\b|\btunisian\b|\btnd\b|\btunis\b|\bdjerba\b/ },
+    { code: 'NGA', re: /\b(?:to|into|in|selling to|exporting to|investing in|entering)\s+nigeria\b|\bnigerian\b|\bngn\b|\blagos\b|\babuja\b/ },
+    { code: 'KEN', re: /\b(?:to|into|in|selling to|exporting to|investing in|entering)\s+kenya\b|\bkenyan\b|\bkes\b|\bnairobi\b/ },
+    { code: 'ZAF', re: /\b(?:to|into|in|selling to|exporting to|investing in|entering)\s+south africa\b|\bsouth african\b|\bzar\b|\bjohannesburg\b|\bcape town\b/ },
+    { code: 'MAR', re: /\b(?:to|into|in|selling to|exporting to|investing in|entering)\s+morocco\b|\bcasablanca\b|\brabat\b/ }
+  ];
+
+  for (const item of destinationPatterns) {
+    if (item.re.test(q)) return item.code;
+  }
+
+  if (/\begypt\b/.test(q)) return 'EGY';
+  if (/\btunisia\b/.test(q)) return 'TUN';
+  if (/\bnigeria\b/.test(q)) return 'NGA';
+  if (/\bkenya\b/.test(q)) return 'KEN';
+  if (/\bsouth africa\b/.test(q)) return 'ZAF';
+  if (/\bmorocco\b|\bmad\b/.test(q)) return 'MAR';
   return null;
+}
+
+function isCrossBorderQuery(questionText) {
+  const q = String(questionText || '').toLowerCase();
+  return /\bexport\w*\b|\bimport\w*\b|\bcross-border\b|\bselling to\b|\binvoicing in\b/.test(q);
 }
 
 function isCurrencyQuestion(questionText) {
@@ -1621,7 +1641,7 @@ function syncOpportunitiesVisibility(questionText = '') {
   const section = document.getElementById('opportunitiesSection');
   if (!section) return;
   const selectedCountry = marketState.country || 'MAR';
-  const askedCountry = detectQuestionTargetCountry(questionText);
+  const askedCountry = detectDestinationCountry(questionText);
   const activeCountry = askedCountry || selectedCountry;
   if (activeCountry !== 'MAR') {
     section.classList.add('hidden-for-country');
@@ -1643,6 +1663,10 @@ function syncLegalOptimizerVisibility(questionText = '') {
 async function syncInstitutionalMacro(countryCode) {
   const code = countryCode || 'MAR';
   marketState.country = code;
+  const selectEl = document.getElementById('countrySelect');
+  if (selectEl && selectEl.value !== code) {
+    selectEl.value = code;
+  }
   const cname = COUNTRY_NAMES[code] || code;
 
   setTextAll(['imf-gdp-label', 'imf-cpi-label', 'wb-debt-label', 'mcard-gdp-name', 'mcard-debt-name'], cname);
@@ -1781,23 +1805,29 @@ async function analyzeQuestion() {
   output.classList.add('visible');
   outputText.innerHTML = '<div class="output-loading">EMPIRE OS SOVEREIGN RISK ENGINE <div class="loading-dots"><span>.</span><span>.</span><span>.</span></div></div>';
 
+  const detectedDestination = detectDestinationCountry(input);
+  const targetCountry = detectedDestination || marketState.country || 'MAR';
+  marketState.country = targetCountry;
+
   syncOpportunitiesVisibility(input);
   syncLegalOptimizerVisibility(input);
 
   latestWorkerBundle = null;
-  const bundle = await syncSpotMarkets(marketState.country);
+  const bundle = await syncSpotMarkets(targetCountry);
   if (bundle) latestWorkerBundle = bundle;
-  await syncInstitutionalMacro(marketState.country);
+  await syncInstitutionalMacro(targetCountry);
   syncOpportunitiesVisibility(input);
   syncLegalOptimizerVisibility(input);
 
   const queryClock = getLiveDateContext();
-  const cname = COUNTRY_NAMES[marketState.country] || marketState.country;
+  const cname = COUNTRY_NAMES[targetCountry] || targetCountry;
   const egpRaw = document.getElementById('egpAmountInput').value.trim();
   const egpCalc = computeEgpInvoiceBreakdown(egpRaw);
+  const crossBorder = isCrossBorderQuery(input);
 
-  const isEgyptCurrencyQuestion = /\begypt\b|\begp\b|\bcairo\b/.test(input.toLowerCase()) ||
-    /\bcurrency\b|\bfx\b|\bexchange rate\b|\binvoic\w*\b|\bexport\w*\b|\bdevaluat\w*\b|\bpaid in\b/.test(input.toLowerCase()) && marketState.country === 'EGY';
+  const isEgyptCurrencyQuestion = targetCountry === 'EGY' &&
+    (/\begypt\b|\begp\b|\bcairo\b/.test(input.toLowerCase()) ||
+    /\bcurrency\b|\bfx\b|\bexchange rate\b|\binvoic\w*\b|\bexport\w*\b|\bdevaluat\w*\b|\bpaid in\b/.test(input.toLowerCase()));
 
   const egpRateText = marketState.egpMadNum
     ? `${marketState.egpMadNum.toFixed(4)} MAD per 1 EGP (Source: ${marketState.fxSource}, update: ${marketState.fxDate})`
@@ -1815,13 +1845,19 @@ async function analyzeQuestion() {
     }
   }
 
+  const crossBorderRule = crossBorder
+    ? `\nCROSS-BORDER DESTINATION DATA RULE:
+- This is a cross-border question where the destination market is ${cname} (${targetCountry}).
+- All macroeconomic indicators provided below belong exclusively to ${cname} (${targetCountry}). In KEY METRICS, display ${cname}'s macroeconomic data clearly labelled as ${cname}. Do NOT mix up destination and origin country indicators; mention Morocco only if explicitly labelled as Morocco (origin/home currency MAD).`
+    : '';
+
   const egyptCurrencyRules = isEgyptCurrencyQuestion
     ? `\nEGYPT CURRENCY SPECIFIC INSTRUCTIONS:
 - Explicitly report the EGP/MAD rate (${egpRateText}); if unavailable, state that the rate is unavailable and never guess or invent rates.
 - If an EGP invoice amount is provided, show its MAD value and the exact MAD losses for the 5%, 10%, and 25% EGP fall scenarios calculated in code above.
 - Egypt operates a flexible exchange rate regime; do NOT mention defense bands or central bank defense bands, and do NOT mention "volatility bands".
-- Do NOT give a forecast range unless it is calculated from historical rate data passed to you. Without historical rate data passed to you, explicitly state that no reliable 90-day forecast is available.
-- Present the 90-day base case (stating clearly that no reliable 90-day rate forecast is available without historical rate data passed in) BEFORE the tail-risk / Black Swan section.
+- Do NOT give a forecast range unless it is calculated from historical rate data passed to you. Since no historical rate data is passed in, write the exact sentence: "No reliable 90-day forecast is available." (Do NOT write "historical rate data was not passed into the model" or any variant of that phrasing.)
+- Present the 90-day base case (including the exact sentence "No reliable 90-day forecast is available.") BEFORE the tail-risk / Black Swan section.
 - In the tail-risk / BLACK SWAN SCENARIO section, describe ONLY what could trigger a sharp fall in the Egyptian pound (such as sudden foreign portfolio outflows, regional shipping/Suez Canal revenue disruptions, external financing gaps, or global liquidity tightening). Never invent a percentage, exchange rate, or loss amount; for numbers, refer ONLY to the 5%, 10%, and 25% scenarios computed by the code.
 - Warn clearly that a forward contract may be expensive or unavailable, and provide practical alternatives.
 - Under STRATEGIC SIGNAL, first state what to do about the current invoice (ask for partial early payment, and ask the bank about a hedge and its cost), then state what to change on future invoices.`
@@ -1840,7 +1876,7 @@ DYNAMIC QUERY TIMESTAMP (CAPTURED AT EXACT MOMENT OF USER REQUEST):
 - Current Year: ${queryClock.year}
 You MUST anchor your analysis to this exact date and timestamp (${queryClock.isoDate}). Never assume an earlier year as the present date; always distinguish between the current query date (${queryClock.isoDate}) and the observation year of historical macro indicators.
 
-Live & Institutional Data Synced at Query Time (${cname} focus):
+Live & Institutional Data Synced at Query Time (Destination / Target Country: ${cname}):
 - USD/MAD: ${marketState.usdMad} (Source: ${marketState.fxSource}, update: ${marketState.fxDate})
 - EUR/MAD: ${marketState.eurMad} (Source: ${marketState.fxSource}, update: ${marketState.fxDate})
 - EGP/MAD: ${egpRateText}
@@ -1849,15 +1885,15 @@ Live & Institutional Data Synced at Query Time (${cname} focus):
 - Real GDP Growth (${cname}): ${marketState.gdpGrowth} (Observation Year: ${marketState.gdpGrowthYear || 'latest available'}, Source: ${marketState.gdpGrowthSource})
 - CPI Inflation (${cname}): ${marketState.cpiInflation} (Observation Year: ${marketState.cpiInflationYear || 'latest available'}, Source: ${marketState.cpiInflationSource})
 - Debt Metric - ${marketState.debtRatioLabel} (${cname}): ${marketState.debtRatio} (Observation Year: ${marketState.debtRatioYear || 'latest available'}, Source: World Bank WDI)
-- Nominal GDP Current USD (${cname}): ${marketState.wbGdp} (Observation Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)${egpCalcPromptBlock}${egyptCurrencyRules}
+- Nominal GDP Current USD (${cname}): ${marketState.wbGdp} (Observation Year: ${marketState.wbGdpYear || 'latest available'}, Source: World Bank WDI)${egpCalcPromptBlock}${crossBorderRule}${egyptCurrencyRules}
 
 Strict rules for accuracy and credibility:
 1. Never invent exchange rates, percentages, or loss figures. Never put a minus sign (-) in front of positive figures such as yields, exchange rates, prices, interest rates, or debt ratios unless it is a genuine negative value or loss/spread. Use bullet points starting with "• " instead of "-" or "*".
-2. Always include the source name and observation year/date next to macro and market figures when cited. Clearly separate the observation year from today's query date (${queryClock.isoDate}).
-3. Keep metrics strictly relevant to the asset, currency, and market asked about. Do not insert unrelated country benchmarks unless the user asks for a cross-market comparison.
+2. Always include the country label (${cname}), source name, and observation year/date next to macro and market figures when cited. Clearly separate the observation year from today's query date (${queryClock.isoDate}).
+3. Keep metrics strictly relevant to the asset, currency, and destination market asked about (${cname}). Never show Morocco's macro figures as if they belonged to ${cname}; only mention Morocco if explicitly labelled as Morocco.
 4. Ensure strict mathematical and logical consistency across nominal yield, inflation, real yield, currency depreciation risk, and the final strategic signal.
 5. Distinguish clearly between local-currency exposure and hard-currency (USD/EUR) exposure.
-6. Never provide a forecast range unless it is calculated from historical rate data passed to you. Without such historical rate data, state that no reliable 90-day forecast is available. Never mention "volatility bands". In the tail-risk section, describe only what could trigger a sharp fall; never invent a percentage, rate, or loss, and refer only to the 5%, 10%, and 25% scenarios computed by the code when applicable.
+6. Never provide a forecast range unless it is calculated from historical rate data passed to you. Without such data, write the exact sentence: "No reliable 90-day forecast is available." Never write "historical rate data was not passed into the model" or mention missing model inputs. Never mention "volatility bands". In the tail-risk section, describe only what could trigger a sharp fall; never invent a percentage, rate, or loss, and refer only to the 5%, 10%, and 25% scenarios computed by the code when applicable.
 7. Under STRATEGIC SIGNAL, first state what to do about the current invoice (request partial early payment, and check with the bank on hedge availability and cost), then state what to change on future invoices. Keep it concise and distinct from EXECUTIVE SUMMARY.
 
 Always structure your response with exact section headings:
@@ -1865,10 +1901,10 @@ EXECUTIVE SUMMARY
 (2-3 concise sentences anchored to ${queryClock.isoDate})
 
 KEY METRICS
-(Bullet points using "• " with metric name, value, year/date, and source)
+(Bullet points using "• " with metric name, country label, value, year/date, and source)
 
 BLACK SWAN SCENARIO
-(State the 90-day base case first—noting that no reliable 90-day forecast is available without historical rate data passed in—followed by the tail-risk triggers for a sharp currency fall, referring only to the code-computed 5%, 10%, and 25% scenarios without inventing any percentages, rates, or losses)
+(State the 90-day base case first—using the exact sentence "No reliable 90-day forecast is available."—followed by the tail-risk triggers for a sharp currency fall, referring only to the code-computed 5%, 10%, and 25% scenarios without inventing any percentages, rates, or losses)
 
 STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
 (First address the current invoice—partial early payment and asking the bank about a hedge and its cost—then address what to change on future invoices)`;
