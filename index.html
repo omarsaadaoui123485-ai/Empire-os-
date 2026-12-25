@@ -124,11 +124,16 @@ nav {
   transition: color 0.2s;
 }
 .nav-links a:hover { color: #c9a84c; }
+.nav-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
 .nav-cta {
   font-family: 'Space Mono', monospace;
   font-size: 10px;
   letter-spacing: 2px;
-  padding: 10px 20px;
+  padding: 10px 18px;
   border: 1px solid #c9a84c;
   color: #c9a84c;
   text-decoration: none;
@@ -136,8 +141,18 @@ nav {
   transition: all 0.2s;
   cursor: pointer;
   background: none;
+  white-space: nowrap;
 }
 .nav-cta:hover { background: #c9a84c; color: #060606; }
+.nav-cta.ghost {
+  border-color: rgba(201,168,76,0.35);
+  color: #f0ede8;
+}
+.nav-cta.ghost:hover {
+  border-color: #c9a84c;
+  background: rgba(201,168,76,0.12);
+  color: #e8c870;
+}
 .hero-content {
   position: relative;
   z-index: 2;
@@ -224,6 +239,8 @@ nav {
   text-decoration: none;
   text-transform: uppercase;
   transition: all 0.2s;
+  background: none;
+  cursor: pointer;
 }
 .btn-secondary:hover { border-color: #c9a84c; color: #c9a84c; }
 .hero-ticker {
@@ -843,7 +860,30 @@ footer {
   margin-bottom: 16px;
   padding-bottom: 12px;
   border-bottom: 1px solid #1a1814;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
+.report-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tool-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  padding: 6px 12px;
+  background: #0e0c0a;
+  color: #c9a84c;
+  border: 1px solid rgba(201,168,76,0.35);
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.tool-btn:hover { background: #c9a84c; color: #060606; }
 .output-text {
   font-size: 15px;
   font-weight: 300;
@@ -873,14 +913,116 @@ footer {
   40% { opacity: 1; }
 }
 
+/* ─── PILOT / INVOICE MODAL ───────────────────── */
+.pilot-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(6,6,6,0.92);
+  z-index: 10001;
+  overflow-y: auto;
+  backdrop-filter: blur(8px);
+  padding: 32px 16px;
+}
+.pilot-overlay.active { display: flex; align-items: flex-start; justify-content: center; }
+.pilot-card {
+  width: 100%;
+  max-width: 680px;
+  background: #0e0c0a;
+  border: 1px solid rgba(201,168,76,0.35);
+  padding: 28px;
+}
+.pilot-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #1a1814;
+}
+.pilot-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 3px;
+  color: #c9a84c;
+}
+.pilot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.pilot-field { display: flex; flex-direction: column; gap: 6px; }
+.pilot-field.full { grid-column: 1 / -1; }
+.pilot-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #5a5650;
+  text-transform: uppercase;
+}
+.pilot-input, .pilot-select {
+  background: #060606;
+  border: 1px solid #1a1814;
+  color: #f0ede8;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 11px 12px;
+}
+.pilot-input:focus, .pilot-select:focus { outline: none; border-color: #c9a84c; }
+.invoice-preview {
+  background: #060606;
+  border: 1px solid #1a1814;
+  padding: 16px;
+  margin-top: 16px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  line-height: 1.75;
+  color: #f0ede8;
+  white-space: pre-wrap;
+}
+.pilot-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.toast-msg {
+  margin-top: 10px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  color: #00d97e;
+  min-height: 16px;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  .radar-overlay.active .analysis-output,
+  .radar-overlay.active .analysis-output * {
+    visibility: visible;
+  }
+  .radar-overlay.active .analysis-output {
+    position: fixed;
+    inset: 0;
+    background: #ffffff;
+    color: #060606;
+    border: none;
+    padding: 24px;
+  }
+  .report-toolbar { display: none; }
+}
+
 @media (max-width: 768px) {
   .nav-links { display: none; }
+  .nav-cta.ghost { display: none; }
   .stats-bar { grid-template-columns: repeat(2, 1fr); }
   .features-grid { grid-template-columns: 1fr; }
   .demo-layout { grid-template-columns: 1fr; gap: 40px; }
   .markets-grid { grid-template-columns: repeat(2, 1fr); }
   .live-markets { grid-template-columns: repeat(2, 1fr); }
   .macro-grid { grid-template-columns: 1fr; }
+  .pilot-grid { grid-template-columns: 1fr; }
   .radar-header { gap: 10px; margin-bottom: 20px; }
   .radar-title { font-size: 22px; letter-spacing: 2px; }
   .radar-close { padding: 8px 12px; letter-spacing: 1px; }
@@ -892,6 +1034,56 @@ footer {
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"></div>
 <div class="scanline"></div>
+
+<!-- PILOT / INVOICE MODAL -->
+<div class="pilot-overlay" id="pilotOverlay">
+  <div class="pilot-card">
+    <div class="pilot-top">
+      <div class="pilot-title">PILOT &amp; INVOICE REQUEST</div>
+      <button class="radar-close" onclick="closePilotModal()">✕ CLOSE</button>
+    </div>
+
+    <div class="pilot-grid">
+      <div class="pilot-field">
+        <label class="pilot-label" for="pilotCompany">Company / Organization</label>
+        <input class="pilot-input" id="pilotCompany" type="text" placeholder="e.g. Atlas Trade SARL" oninput="updateInvoicePreview()">
+      </div>
+      <div class="pilot-field">
+        <label class="pilot-label" for="pilotEmail">Work Email</label>
+        <input class="pilot-input" id="pilotEmail" type="email" placeholder="finance@company.com" oninput="updateInvoicePreview()">
+      </div>
+      <div class="pilot-field">
+        <label class="pilot-label" for="pilotTier">Pilot Package</label>
+        <select class="pilot-select" id="pilotTier" onchange="updateInvoicePreview()">
+          <option value="30-Day FX Pilot ($490)" selected>30-Day FX Pilot — $490</option>
+          <option value="Quarterly Risk Retainer ($1,450)">Quarterly Risk Retainer — $1,450</option>
+          <option value="Enterprise Custom Scope ($3,500)">Enterprise Custom Scope — $3,500</option>
+        </select>
+      </div>
+      <div class="pilot-field">
+        <label class="pilot-label" for="pilotCurrency">Invoice Currency</label>
+        <select class="pilot-select" id="pilotCurrency" onchange="updateInvoicePreview()">
+          <option value="USD" selected>USD</option>
+          <option value="EUR">EUR</option>
+          <option value="MAD">MAD</option>
+        </select>
+      </div>
+      <div class="pilot-field full">
+        <label class="pilot-label" for="pilotCorridors">Target Corridors &amp; Notes</label>
+        <input class="pilot-input" id="pilotCorridors" type="text" placeholder="e.g. Morocco -> Egypt EGP invoices, monthly hedging briefs" oninput="updateInvoicePreview()">
+      </div>
+    </div>
+
+    <div class="invoice-preview" id="invoicePreview"></div>
+
+    <div class="pilot-actions">
+      <button class="ask-btn" onclick="submitPilotMailto()">SEND INVOICE REQUEST →</button>
+      <button class="tool-btn" onclick="copyInvoiceDraft()">COPY INVOICE DRAFT</button>
+      <button class="tool-btn" onclick="exportInvoiceTxt()">EXPORT .TXT</button>
+    </div>
+    <div class="toast-msg" id="pilotToast"></div>
+  </div>
+</div>
 
 <!-- RADAR MODAL -->
 <div class="radar-overlay" id="radarOverlay">
@@ -989,8 +1181,17 @@ footer {
     </div>
 
     <div class="analysis-output" id="analysisOutput">
-      <div class="output-header">EMPIRE OS · SOVEREIGN RISK ENGINE · OUTPUT</div>
+      <div class="output-header">
+        <span>EMPIRE OS · SOVEREIGN RISK ENGINE · OUTPUT</span>
+        <div class="report-toolbar">
+          <button class="tool-btn" onclick="copyReport()">COPY REPORT</button>
+          <button class="tool-btn" onclick="exportReportTxt()">EXPORT .TXT</button>
+          <button class="tool-btn" onclick="window.print()">PRINT / PDF</button>
+          <button class="tool-btn" onclick="openPilotModal()">REQUEST PILOT INVOICE</button>
+        </div>
+      </div>
       <div class="output-text" id="outputText"></div>
+      <div class="toast-msg" id="reportToast"></div>
     </div>
 
   </div>
@@ -1004,7 +1205,10 @@ footer {
     <li><a href="#markets">Markets</a></li>
     <li><a href="#demo">Intelligence</a></li>
   </ul>
-  <button class="nav-cta" onclick="openRadar()">Launch Radar →</button>
+  <div class="nav-actions">
+    <button class="nav-cta ghost" onclick="openPilotModal()">Pilot / Invoice</button>
+    <button class="nav-cta" onclick="openRadar()">Launch Radar →</button>
+  </div>
 </nav>
 
 <!-- HERO -->
@@ -1018,6 +1222,7 @@ footer {
     <p class="hero-subtitle">The sovereign intelligence engine for emerging market investors.<br>Real-time analysis. Quantitative precision. Zero compromise.</p>
     <div class="hero-actions">
       <button class="btn-primary" onclick="openRadar()"><span>Launch the Radar →</span></button>
+      <button class="btn-secondary" onclick="openPilotModal()">Pilot / Invoice</button>
       <a href="#demo" class="btn-secondary">See How It Works</a>
     </div>
   </div>
@@ -1121,7 +1326,7 @@ footer {
   <p class="cta-sub reveal">Start analyzing in 30 seconds. No signup required.</p>
   <div class="cta-actions reveal">
     <button class="btn-primary" onclick="openRadar()"><span>Launch Empire OS →</span></button>
-    <a href="mailto:omarsaoud@empire-os.com" class="btn-secondary">Request Demo</a>
+    <button class="btn-secondary" onclick="openPilotModal()">Request Pilot / Invoice</button>
   </div>
 </section>
 
@@ -1131,6 +1336,7 @@ footer {
   <ul class="footer-links">
     <li><a href="#features">Features</a></li>
     <li><a href="#demo">Demo</a></li>
+    <li><a href="#" onclick="openPilotModal();return false;">Pilot / Invoice</a></li>
     <li><a href="#" onclick="openRadar();return false;">Launch App</a></li>
   </ul>
   <div class="footer-text" id="footerCopy">© Empire OS · All rights reserved</div>
@@ -1138,6 +1344,8 @@ footer {
 
 <script>
 let serverTimeOffsetMs = 0;
+let lastRawReportText = '';
+let lastQueryMeta = null;
 
 function getLiveDateContext() {
   const now = new Date(Date.now() + serverTimeOffsetMs);
@@ -1204,6 +1412,131 @@ function closeRadar() {
 document.getElementById('radarOverlay').addEventListener('click', function(e) {
   if (e.target === this) closeRadar();
 });
+
+/* ─── PILOT / INVOICE LOGIC ─────────────────── */
+function buildInvoiceDraftText() {
+  const ctx = getLiveDateContext();
+  const invNum = `EOS-PILOT-${ctx.isoDate.replace(/-/g, '')}`;
+  const company = (document.getElementById('pilotCompany')?.value || '').trim() || 'Client Entity (TBD)';
+  const email = (document.getElementById('pilotEmail')?.value || '').trim() || 'N/A';
+  const tier = document.getElementById('pilotTier')?.value || '30-Day FX Pilot ($490)';
+  const currency = document.getElementById('pilotCurrency')?.value || 'USD';
+  const corridors = (document.getElementById('pilotCorridors')?.value || '').trim() || 'Emerging Market FX & Sovereign Risk';
+  return [
+    `INVOICE / PILOT BRIEF — ${invNum}`,
+    `Date (UTC): ${ctx.isoDate}`,
+    `Issuer: Empire OS (Casablanca)`,
+    `Bill To: ${company} <${email}>`,
+    `Package: ${tier}`,
+    `Settlement Currency: ${currency}`,
+    `Scope / Corridors: ${corridors}`,
+    `Includes: Live FX/Macro Radar, Exportable Risk Briefs, 1:1 Calibration`,
+    `Disclaimer: Analytical intelligence brief; not legal or tax advice.`
+  ].join('\n');
+}
+
+function updateInvoicePreview() {
+  const el = document.getElementById('invoicePreview');
+  if (el) el.textContent = buildInvoiceDraftText();
+}
+
+function openPilotModal() {
+  updateInvoicePreview();
+  document.getElementById('pilotToast').textContent = '';
+  document.getElementById('pilotOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closePilotModal() {
+  document.getElementById('pilotOverlay').classList.remove('active');
+  if (!document.getElementById('radarOverlay').classList.contains('active')) {
+    document.body.style.overflow = '';
+  }
+}
+
+document.getElementById('pilotOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closePilotModal();
+});
+
+async function copyTextSafe(text, toastId, successMsg) {
+  const toast = document.getElementById(toastId);
+  try {
+    await navigator.clipboard.writeText(text);
+    if (toast) toast.textContent = successMsg;
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    if (toast) toast.textContent = successMsg;
+  }
+}
+
+function downloadTextFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function copyInvoiceDraft() {
+  copyTextSafe(buildInvoiceDraftText(), 'pilotToast', '✓ Invoice draft copied to clipboard.');
+}
+
+function exportInvoiceTxt() {
+  const ctx = getLiveDateContext();
+  downloadTextFile(`empire-os-invoice-${ctx.isoDate}.txt`, buildInvoiceDraftText());
+  document.getElementById('pilotToast').textContent = '✓ Invoice draft exported (.txt).';
+}
+
+function submitPilotMailto() {
+  const draft = buildInvoiceDraftText();
+  const subject = encodeURIComponent('Empire OS — Pilot / Invoice Request');
+  const body = encodeURIComponent(draft);
+  window.location.href = `mailto:omarsaoud@empire-os.com?subject=${subject}&body=${body}`;
+  document.getElementById('pilotToast').textContent = '✓ Opening mail client with prefilled invoice brief.';
+}
+
+/* ─── REPORT COPY / EXPORT ──────────────────── */
+function buildFullReportText() {
+  const ctx = getLiveDateContext();
+  const body = (lastRawReportText || document.getElementById('outputText')?.innerText || '').trim();
+  const metaLine = lastQueryMeta
+    ? `Query: ${lastQueryMeta.question} | Country: ${lastQueryMeta.country} | Timestamp: ${lastQueryMeta.timestamp}`
+    : `Timestamp: ${ctx.isoTimestamp}`;
+  const egpBox = document.getElementById('egpCalcBox');
+  const calcLine = (egpBox && egpBox.classList.contains('visible'))
+    ? `\nCODE FX CALCULATOR:\n${egpBox.innerText.trim()}`
+    : '';
+  return [
+    'EMPIRE OS — SOVEREIGN RISK REPORT',
+    metaLine,
+    `FX Spot: USD/MAD ${marketState.usdMad} | EUR/MAD ${marketState.eurMad} | EGP/MAD ${marketState.egpMad} (${marketState.fxSource})`,
+    calcLine,
+    '----------------------------------------',
+    body,
+    '----------------------------------------',
+    'Disclaimer: Market & macro intelligence brief; not binding investment or legal advice.'
+  ].filter(Boolean).join('\n');
+}
+
+function copyReport() {
+  copyTextSafe(buildFullReportText(), 'reportToast', '✓ Full report copied to clipboard.');
+}
+
+function exportReportTxt() {
+  const ctx = getLiveDateContext();
+  const code = (lastQueryMeta?.country || marketState.country || 'MAR').toLowerCase();
+  downloadTextFile(`empire-os-report-${code}-${ctx.isoDate}.txt`, buildFullReportText());
+  document.getElementById('reportToast').textContent = '✓ Report exported (.txt).';
+}
 
 const COUNTRY_NAMES = {
   MAR: 'Morocco',
@@ -1628,6 +1961,7 @@ function handleCountryChange() {
 }
 
 (async function initRadar() {
+  updateInvoicePreview();
   const bundle = await syncSpotMarkets('MAR');
   if (bundle) latestWorkerBundle = bundle;
   await syncInstitutionalMacro('MAR');
@@ -1656,6 +1990,7 @@ async function analyzeQuestion() {
   const btn = document.getElementById('askBtn');
   const output = document.getElementById('analysisOutput');
   const outputText = document.getElementById('outputText');
+  document.getElementById('reportToast').textContent = '';
   btn.disabled = true;
   btn.textContent = 'ANALYZING...';
   output.classList.add('visible');
@@ -1675,6 +2010,12 @@ async function analyzeQuestion() {
   const egpRaw = document.getElementById('egpAmountInput').value.trim();
   const egpCalc = computeEgpInvoiceBreakdown(egpRaw);
   const crossBorder = isCrossBorderQuery(input);
+
+  lastQueryMeta = {
+    question: input,
+    country: cname,
+    timestamp: queryClock.isoTimestamp
+  };
 
   const isEgyptCurrencyQuestion = targetCountry === 'EGY' &&
     (/\begypt\b|\begp\b|\bcairo\b/.test(input.toLowerCase()) ||
@@ -1785,9 +2126,11 @@ STRATEGIC SIGNAL: BUY / HOLD / HEDGE / AVOID
     const text =
       data?.candidates?.[0]?.content?.parts?.map(p => p.text).join('\n') ||
       'Analysis unavailable.';
+    lastRawReportText = text;
     outputText.innerHTML = formatAnalysisText(text);
   } catch (err) {
-    outputText.textContent = 'Connection error: ' + (err.message || 'Please try again.');
+    lastRawReportText = 'Connection error: ' + (err.message || 'Please try again.');
+    outputText.textContent = lastRawReportText;
   }
   btn.disabled = false;
   btn.textContent = 'ANALYZE →';
