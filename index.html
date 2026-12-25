@@ -680,9 +680,14 @@ footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 32px;
   padding-bottom: 16px;
   border-bottom: 1px solid #1a1814;
+}
+.radar-header > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 .radar-title {
   font-family: 'Bebas Neue', sans-serif;
@@ -697,6 +702,7 @@ footer {
   display: flex;
   align-items: center;
   gap: 8px;
+  overflow-wrap: anywhere;
 }
 .radar-status::before {
   content: '';
@@ -704,6 +710,7 @@ footer {
   background: #00d97e;
   border-radius: 50%;
   animation: pulse 2s infinite;
+  flex-shrink: 0;
 }
 @keyframes pulse {
   0%, 100% { opacity: 1; }
@@ -719,6 +726,8 @@ footer {
   cursor: pointer;
   letter-spacing: 2px;
   transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .radar-close:hover { color: #c9a84c; border-color: #c9a84c; }
 .live-markets {
@@ -872,6 +881,9 @@ footer {
   .markets-grid { grid-template-columns: repeat(2, 1fr); }
   .live-markets { grid-template-columns: repeat(2, 1fr); }
   .macro-grid { grid-template-columns: 1fr; }
+  .radar-header { gap: 10px; margin-bottom: 20px; }
+  .radar-title { font-size: 22px; letter-spacing: 2px; }
+  .radar-close { padding: 8px 12px; letter-spacing: 1px; }
 }
 </style>
 </head>
@@ -1786,4 +1798,5 @@ document.getElementById('askInput').addEventListener('keydown', function(e) {
 </script>
 </body>
 </html>
+
 
